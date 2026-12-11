@@ -649,9 +649,85 @@
 - 本轮 T1–T4 的首答、讲解后复盘和 T5 题目均已保存在本地 PENDING／PROGRESS；没有新的集群实验。实际学习时长未提供，标记未知并继续保留草稿，不以消息间隔推算或生成满半小时正式记录。
 - 本次属于用户明确结束／要求同步触发节点；按 Windows 规则对学习文档作本地 checkpoint，再向已注册的“GitHub 同步”专用会话交接固定提交 SHA。交接与远端收到分开报告，不把尚未取得的上传结果写成成功。
 
+### 4.55 2026-11-23：T5 首答，区分标签变化后的中间与收敛状态
+
+- 用户恢复学习并提交 T5。T5a 首答为“RS 管理数 1、命名空间总数 2”；这符合 B 标签刚改、不再匹配，但 RS 尚未补建时的中间观察，而原题明确要求 RS 完成协调并创建替代 Pod 后的状态，故目标时点数量尚未答对。T5b 首答正确指出 B 仍存在、其标签不匹配 RS 因而需要补建；主线书面通过，不重考 B 是否存在及补建原因。用户称“B 的标签模板”需规范为 B 当前 `metadata.labels`；模板 `spec.template.metadata.labels` 属于 RS 创建新 Pod 时所用配置。
+- 助手反馈将时间点分开：最初 A、B 均匹配，RS 管理 2、命名空间总数 2；B 改为 `app: api` 而替代 Pod 尚未出现时，匹配／受控数暂为 1、命名空间总数仍为 2；随后 RS 依模板创建新 Pod C，B 按题设仍在。仅追问 T5a 补建完成后的对象名称与数量，不机械重考 T5b。该题为 v1.22.2 书面假设，无真实命令输出。
+- 本轮只保存本地学习文档；课程观看位置仍 P21，P22／P23 为概念衔接，尚无章末评估或新实操。实际学习时长未知，尚未到用户结束或主题收尾触发点，不重复提交／派单。
+
+### 4.56 2026-11-23：T5a 补建后数量复盘通过，进入模板标签审阅
+
+- 用户 T5a 复盘答出 RS `web` 管理 A、C 两个 Pod，命名空间 A、B、C 共 3 个；与题设补建完成后的状态一致，讲解后书面通过。保留 4.55 首答对应中间状态及 T5b 先前正确证据，不冒充首次无提示正确。T5 全题书面收尾，无真实集群实验。
+- 下一知识点衔接 P23／P24 的 RS 选择器与 Pod 模板：`spec.selector.matchLabels` 指出要匹配的 Pod 标签条件，`spec.template.metadata.labels` 是 RS 新建 Pod 时赋予的标签；在 `apps/v1` ReplicaSet 中，模板标签必须满足选择器，允许附加未被选择器限定的标签。若模板标签与选择器冲突，清单校验失败；此说明不代表用户已观看 P23／P24。
+- 新书面审阅 T6 待答：Kubernetes v1.22.2、`apps/v1` ReplicaSet，A 的选择器 `app: web`、模板标签 `app: web, env: test`；B 的选择器 `app: web`、模板标签 `app: api, env: test`。两组均只给出相关字段，问各组是否满足 RS 的选择器／模板标签约束及原因；不要求执行 `kubectl apply` 或给实际输出。题末附空白作答模板；这是紧接讲解的理解练习，不算间隔独立检查。
+- 课程观看位置仍 P21，P22–P24 为概念衔接而非观看报告；无章末评估、新实操或确认学习时长。Windows 继续本地保存，主题尚未收尾，不触发 checkpoint／派单。
+
+### 4.57 2026-11-24：T6 选择器与模板标签审阅通过，衔接集合选择器
+
+- 用户 T6a 判断 A 合法，因为模板的 `app: web` 匹配 `matchLabels`；正确，额外 `env: test` 不冲突。T6b 判断 B 不合法，因为模板的 `app: api` 不匹配要求的 `app: web`；正确。两小问书面通过，属紧接讲解后的练习，不计为间隔无提示检查。助手补充不合法清单会在 API 校验时拒绝，不会先创建 RS 再静默失去 Pod。
+- 接续 P24 的标签选择器概念：`matchLabels` 指定键值相等；`matchExpressions` 的 `In` 要求键值属于所列候选值；同一选择器里的条件按逻辑“且”组合，`In` 的候选值之间按“或”组合。此为预习衔接，用户尚未报告观看 P22–P24。
+- 新书面 T7 待答：Kubernetes v1.22.2，仅判断标签是否匹配，不推演收养或副本数。选择器要求 `app: web` 且 `env In [test, staging]`；四个 Pod 标签分别 A=`app:web, env:test`、B=`app:web, env:prod`、C=`app:api, env:test`、D=`app:web`（无 env）。问哪些匹配，以及各不匹配 Pod 的原因；全部为假设对象，无实时集群输出。
+- Windows 继续本地保存；课程观看位置 P21，无章末评估、新实操或确认学习时长。知识主题尚未收尾，不触发 checkpoint／派单。
+
+### 4.58 2026-11-24：T7 书面通过，用户报告已学到 P29，衔接 P30
+
+- 用户 T7 首答：仅 A 匹配 `app: web` 且 `env In [test, staging]`；B 因 `env: prod` 不匹配，C 因 `app: api` 不匹配，D 缺少 `env` 键而不满足 `In`。四项判断均正确，书面通过；本题紧接讲解，不作为间隔后的独立检查，也没有实际集群输出。
+- 用户明确报告课程已学到 P29，故观看位置从 P21 更新为 P29。报告本身只证明用户自述观看进度，不据此将 P22–P29 的每个知识点、滚动更新／回滚或真实操作标为已掌握。T1–T7 的已有书面证据分别保留。
+- 依指定 `bilibili-obsidian-notes` skill 与 [视频流程](VIDEO_WORKFLOW.md)，使用本机已验证登录态经 B 站元数据接口核对 P26–P30 的分 P、CID、标题、时长，再用 yt-dlp 登录态提取器及 skill 的 SRT 解析器分别缓存中文 AI 字幕到忽略版本控制的 `.local/bilibili/BV1PbeueyE8V/P026/` 至 `P030/`。[P29](https://www.bilibili.com/video/BV1PbeueyE8V/?p=29) 为《第五章.k8sPod控制器-Pod控制器7》，CID `500001651217794`、23:30、546 条字幕；[P30](https://www.bilibili.com/video/BV1PbeueyE8V/?p=30) 为《第五章.k8sPod控制器-Pod控制器8》，CID `500001651219984`、24:44、547 条字幕。P29 [22:33](https://www.bilibili.com/video/BV1PbeueyE8V/?p=29&t=1353) 起收束 Deployment 更新／回滚；P30 [00:13](https://www.bilibili.com/video/BV1PbeueyE8V/?p=30&t=13) 起引出 DaemonSet，[22:47](https://www.bilibili.com/video/BV1PbeueyE8V/?p=30&t=1367) 起引出 Job。已抽查相应字幕片段；尚未完整听看视频、逐帧检查画面或复现课程 YAML，不能把 ASR 片段当作完整视频实录。
+- P30 入门讲解依据课程字幕及 Kubernetes 官方 DaemonSet／污点与容忍文档：Deployment 的固定 `replicas` 只控制副本总数，不自动保证每个节点一个；DaemonSet 按符合选择、污点容忍等条件的节点维持节点级 Pod，新增符合条件的节点也会得到对应 Pod。不能无条件说所有节点都一定运行，或把历史 Flannel 3/3 快照当作当前实时状态。
+- 新书面题 T8 待答：Kubernetes v1.22.2，假设 `master`、`node1`、`node2` 均 Ready 且资源足够；`master` 有 `node-role.kubernetes.io/master:NoSchedule` 污点，工作节点无该污点，目标 DaemonSet 没有匹配的容忍和额外 nodeSelector 限制。比较 Deployment `replicas: 2` 能否保证每个工作节点正好一个，以及此 DaemonSet 在哪些节点创建 Pod；若加入无污点、资源足够的 `node3`，说明 DaemonSet 如何变化。仅书面推演，不连接集群或要求实际输出。
+- 实际学习时长仍未知；本轮只更新本地学习文档，P30 的讲解与题目不计作用户已观看 P30。知识主题尚未收尾，不触发 Windows checkpoint／派单。
+
+### 4.59 2026-11-24：优先检查已观看的 Deployment 更新，暂缓 P30 入门题
+
+- 按用户“已看到 P29，请根据目前进展继续检验和辅导”的请求，先检查 P26–P29 已观看范围中尚缺作答证据的 Deployment 滚动更新／回滚；4.58 准备的 P30 DaemonSet T8 仅为未发出的后续备选题，暂缓，不记作用户未答或考核失败。观看位置仍 P29，未收到 P30 观看报告。
+- 复用本机已按 `bilibili-obsidian-notes` skill 和 VIDEO_WORKFLOW.md 获得的登录态字幕缓存，核对各分 P 的 `source.json`： [P26《Pod控制器4》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=26) CID `500001651210778`、581 条字幕；[P27《Pod控制器5》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=27) CID `500001651213308`、527 条；[P28《Pod控制器6》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=28) CID `500001651215436`、657 条；[P29《Pod控制器7》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=29) CID `500001651217794`、546 条。[P27 03:27](https://www.bilibili.com/video/BV1PbeueyE8V/?p=27&t=207) 起演示改镜像触发更新，[P28 05:28](https://www.bilibili.com/video/BV1PbeueyE8V/?p=28&t=328) 起讨论新 RS 与回滚，[P29 22:33](https://www.bilibili.com/video/BV1PbeueyE8V/?p=29&t=1353) 总结 Deployment 支持滚动更新与回滚。以上为登录态 yt-dlp 提取的中文 AI 字幕抽查，尚未逐帧核对画面或复现演示 YAML；不把课程口述中的 ASR 拼写当成准确命令。
+- [Kubernetes v1.22 官方 Deployment 文档](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)核对：Pod 模板变化（如镜像）产生新的 RS／修订，Deployment 以受控速度从旧 RS 迁至新 RS；单纯调整 `spec.replicas` 不产生新修订。正式章末评估未启动，本次只是针对已观看内容的新场景书面检查。
+- 新题 D1 待答：假设 v1.22.2、命名空间 `review-rollout` 中 Deployment `web` 使用 RollingUpdate、`replicas: 3`、镜像 `example/web:v1`，旧 RS 的 3 个 Pod 均 Ready。两个变更各自从该初始状态独立出发：A 只将副本数调为 4，Pod 模板不变；B 只将模板镜像改为可运行且可 Ready 的 `example/web:v2`，副本数保持 3。分别问是否产生新 RS／修订、Pod 如何变化，且 B 是否立刻删除全部旧 Pod。仅书面推演，不要求真实集群输出。
+- 实际学习时长仍未知，Windows 本轮只保存本地学习文档；主题未收尾，不触发 checkpoint／派单。
+
+### 4.60 2026-11-24：D1 更新主线通过，补充滚动参数与删除顺序边界
+
+- 用户 D1a 首答：仅把 `spec.replicas` 从 3 调到 4，不会新建 RS／Deployment，对现有工作负载再建 1 个 Pod；按本题“Pod 模板不变、无其他变化”的前提，核心判断正确。助手规范为仍是同一个 Deployment、同一 Pod 模板对应的 RS，扩容不产生新的 Deployment 修订；实际 Pod 创建与 Ready 仍是异步过程。
+- 用户 D1b 首答：模板镜像改为 v2 会出现新 RS，先有新的 Pod Ready，再逐步删除旧 Pod；更新主线正确，也没有误判为立即删光旧 Pod。首答额外断言“旧 Pod 按创建时间从存在短到存在长的顺序删除”，该顺序不由题设保证，不将其记为通过证据。用户未明确写“新修订”，由助手补充：Pod 模板变化产生新修订。
+- [v1.22 官方 Deployment 文档](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)核对：`RollingUpdate` 默认 `maxSurge: 25%` 向上取整、`maxUnavailable: 25%` 向下取整；本题 3 副本对应可额外创建 1 个、允许不可用数 0，默认 `minReadySeconds: 0`。因此在所给初始 3 个 Ready、更新后镜像能 Ready 的条件下，用户概括的先让新 Pod 可用再缩旧 RS 符合可用性约束，但不能推广为所有滚动更新配置都严格一换一，也不能保证旧 Pod 按创建时间排序删除。具体旧 Pod 选择还取决于 RS 缩容策略与实时状态。
+- D1 书面主线收尾，保留删除顺序的纠正为已解释未单独验证。接续 D2 更新失败与回滚书面题：Kubernetes v1.22.2、命名空间 `review-rollout`，Deployment `web` `replicas: 3`，最初 v1 修订的 3 个 Pod 均 Ready；只把 Pod 模板镜像改至 v2 后，新 RS 有 1 个 Pod `ImagePullBackOff`、不 Ready，旧 RS 仍有 3 个 Ready。假设仅有 v1／v2 两个修订、旧修订保留且无其他修改。问如何区分“变更请求被接受”与“滚动更新完成”、写出只读检查与回滚上一修订的命令及验证方式、回滚是否自动把副本数改成别的值。仅书面推演，不连接集群。
+- 观看位置仍 P29，本轮无用户集群实操或确认学习时长；Windows 继续本地保存，尚未触发主题收尾 checkpoint／派单。
+
+### 4.61 2026-11-24：D2 更新失败判断与回滚方向通过，修正命令拼写
+
+- 用户 D2a 回答不能把更新命令成功当作滚动更新完成，给出 `kubectl get pod -n review-rollout` 查看 Pod；结论正确，该命令可发现本题新 Pod 的 `ImagePullBackOff`，但单独的 Pod 列表不足以确认整个 Deployment 的 rollout 是否完成。用户在 D2b 另写了 `kubectl rollout status ...`，可复用作整体发布检查，不机械重问 D2a；还可按需比较新旧 RS 及事件。
+- 用户 D2b 正确选择 `kubectl rollout undo` 回到上一修订，并以 `kubectl rollout status` 检查；两处把资源类型写为 `depolyment`，这是可导致命令执行失败的拼写错误。规范写法为 `deployment/web`；命名空间 `review-rollout` 正确。保留用户对命令用途的正确理解，但不把原样命令认作可直接运行。用户 D2c 正确指出回滚只恢复 Pod 模板修订，不改变当前 `replicas: 3`，书面通过。
+- 助手反馈依据 [v1.22 官方 Deployment 文档](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)：`kubectl rollout status deployment/web -n review-rollout` 用于观察发布完成或卡住；`kubectl rollout undo deployment/web -n review-rollout` 请求回上一修订；本题 v2 Pod 拉镜像失败是当前发布未完成的证据，回滚命令返回并不等于替代 Pod 已就绪，仍需状态与对象核验。本轮无命令实际执行或输出。
+- D2 概念主线书面收尾，保留命令拼写需注意的边界。接续 D3 多修订新场景（待答）：v1.22.2、命名空间 `review-rollout` 的 Deployment `web` 当前为修订 3／镜像 v3，历史修订 1／v1 稳定、2／v2 稳定、3／v3 不稳定，均保留；用户明确要回到修订 1。问无 `--to-revision` 的 undo 会选择哪个目标，写出查看修订历史及指定回到修订 1 的命令，并给出回滚后完成状态的检查命令。仅书面推演，不连接集群；不重考已通过的副本数边界。
+- 观看位置仍 P29，无新实操、章末等级或确认学习时长；Windows 仅保存本地记录，主题尚未收尾，不触发 checkpoint／派单。
+
+### 4.62 2026-11-24：D3 修订目标判断通过，命令资源名拼写待复盘
+
+- 用户 D3a 首答：不带 `--to-revision` 的回滚会回到上一修订 2／v2，不能满足返回修订 1 的目标；按题设正确，书面通过，不重考。
+- 用户 D3b 正确选 `kubectl rollout history` 查看历史及 `kubectl rollout undo ... --to-revision=1` 定向回滚，D3c 正确选 `kubectl rollout status` 检查完成；但三条命令均将资源类型写为 `depolyment/web`，重复了 D2 的同一拼写错误。命令意图和参数结构正确，原样不可执行；不把命令书写标为已通过。命名空间参数 `-n review-rollout` 与目标修订正确，内联反引号视为 Markdown 格式，不当成 shell 字符。
+- 助手规范原题命令：`kubectl rollout history deployment/web -n review-rollout`；`kubectl rollout undo deployment/web --to-revision=1 -n review-rollout`；`kubectl rollout status deployment/web -n review-rollout`。三条分别用于读历史、请求指定回滚、检查回滚完成；命令写在 master 的 Linux 终端上执行，但本轮仅为书面演练，无实际输出。依据 [v1.22 官方 Deployment 文档](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)。
+- 仅续问 D3b／c 的可执行命令写法，明确变更题目对象：Kubernetes v1.22.2，命名空间 `training-release`，Deployment `store-api` 当前修订 4 不稳定，修订 2 已确认稳定且仍在历史中，目标是指定回到修订 2；要求写出 history、undo 指定修订、status 三条命令。D3a 的默认回滚目标已通过，不重复。复盘紧接讲解，后续正确只记有帮助的命令书写证据。
+- 观看位置仍 P29，无真实集群操作、章末等级或确认学习时长；Windows 仅保存本地记录，主题尚未收尾，不触发 checkpoint／派单。
+
+### 4.63 2026-11-24：D3 命令动作正确，资源类型／对象名位置待巩固
+
+- 用户在 D3b／c 讲解后迁移题中正确选 `rollout history`、`rollout undo --to-revision=2` 与 `rollout status`，命名空间 `training-release`、目标修订 2 也正确；三条命令却都写成 `store-api/web`。此写法把 Deployment 对象名 `store-api` 放到资源类型位置，并继续使用旧题对象名 `web`，不能指向题设的 Deployment；原样命令不可执行。保留动作与修订选择的正确证据，不把资源定位标为通过。
+- 助手解释 kubectl 的目标参数结构为 `资源类型/对象名`：本题应为 `deployment/store-api`；`-n training-release` 独立指定命名空间。规范三条命令分别为 `kubectl rollout history deployment/store-api -n training-release`、`kubectl rollout undo deployment/store-api --to-revision=2 -n training-release`、`kubectl rollout status deployment/store-api -n training-release`。仅书面示例，无实际执行或结果。
+- 只复盘 D3b／c 共同的资源参数，不重考 D3a 或已正确的子命令／修订号。新假设：Kubernetes v1.22.2，命名空间 `orders-lab` 中的 Deployment 对象名为 `checkout`；要查看这个 Deployment 的 rollout 状态。问正确的 `资源类型/对象名` 参数及完整 `kubectl rollout status` 命令。题末附空白模板，仍不连接集群。
+- 课程观看位置 P29，无新实操、章末等级或确认学习时长；Windows 仅本地保存，主题尚未收尾，不触发 checkpoint／派单。
+
+### 4.64 2026-11-24：D3 资源定位复盘通过，接续 P30 DaemonSet 入门
+
+- 用户在改变对象的 D3b／c 资源定位复盘中正确写出资源类型 `deployment`、对象名 `checkout`，并给出完整 `kubectl rollout status deployment/checkout -n orders-lab`。本轮书面命令写法正确，讲解后迁移通过；保留 4.62–4.63 的两轮原样命令错误，不改写为首次独立正确，也无实际执行输出。
+- D1–D3 的 Deployment 扩容／模板更新／滚动状态／默认与指定修订回滚主线已有书面练习和纠正记录；旧 Pod 精确删除顺序仅经助手解释，尚无用户独立复述，真实滚动更新／回滚仍未由用户在集群操作。当前不启动章末评估或赋等级；沿课程衔接 P30，观看位置仍为用户报告的 P29。
+- 启用此前 4.58 已准备但未发出的 T8：先讲 Deployment `replicas` 只规定总数，DaemonSet 按符合条件的节点维持节点级 Pod；节点可因污点、容忍和选择约束而不符合。T8 的 master 污点和无匹配容忍均为书面假设，不当作 VMware 集群实时状态；用户尚未报告观看 P30。依据已核对的 P30 登录态 AI 字幕 [00:13](https://www.bilibili.com/video/BV1PbeueyE8V/?p=30&t=13)–[02:19](https://www.bilibili.com/video/BV1PbeueyE8V/?p=30&t=139) 及 [Kubernetes DaemonSet 官方文档](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/)。
+- T8 待答：v1.22.2 假设 `master`、`node1`、`node2` 均 Ready 且资源足够；仅 master 有 `node-role.kubernetes.io/master:NoSchedule` 污点，目标 DaemonSet 无匹配容忍、无额外节点选择限制，其他条件均满足。比较 Deployment `replicas: 2` 是否保证两个工作节点各一个 Pod；此 DaemonSet 对哪些节点维持 Pod；无污点且资源足够的 `node3` 加入后如何变化。只做书面推演，不连接集群。
+- 实际学习时长未知；Windows 本轮本地保存，控制器主题及课程仍继续，不触发主题收尾 checkpoint／派单。
+
 ## 5 下次续接
 
-先读 [PROGRESS.md](PROGRESS.md) 和 4.54；Q1–Q5 已书面收尾，T1a／b 通过，T2、T3、T4b 在讲解后练习通过，T4a 通过。T5 标签变化场景待答；观看位置 P21，不因 P22／P23 讲解而记作已观看或掌握。未明确进入实操时不连接集群，Mac 只阅读与书面分析。学习时长未知。
+先读 [PROGRESS.md](PROGRESS.md) 和 4.64；D3 资源定位在讲解后迁移通过，旧命令错误与帮助情况保留。下一步答 P30 DaemonSet 入门 T8；用户观看位置仍 P29，P30 仅助手资料准备及讲解，不记作已观看或掌握。未明确进入实操时不连接集群，Mac 只阅读与书面分析。学习时长未知。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
