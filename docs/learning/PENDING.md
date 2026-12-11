@@ -725,9 +725,47 @@
 - T8 待答：v1.22.2 假设 `master`、`node1`、`node2` 均 Ready 且资源足够；仅 master 有 `node-role.kubernetes.io/master:NoSchedule` 污点，目标 DaemonSet 无匹配容忍、无额外节点选择限制，其他条件均满足。比较 Deployment `replicas: 2` 是否保证两个工作节点各一个 Pod；此 DaemonSet 对哪些节点维持 Pod；无污点且资源足够的 `node3` 加入后如何变化。只做书面推演，不连接集群。
 - 实际学习时长未知；Windows 本轮本地保存，控制器主题及课程仍继续，不触发主题收尾 checkpoint／派单。
 
+### 4.65 2026-12-12：观看至 P33，接续 DaemonSet、Job／CronJob 与 Service 书面检查
+
+- 用户报告已观看至 P33，并要求继续检验和考核。观看位置从 P29 更新到 P33；P30–P32 属第五章 Pod 控制器，P33 为第六章 Service 概念原理 1。仅据观看报告更新位置，不把新范围记为已掌握、已实操或第五章正式评估通过。
+- 按指定 `bilibili-obsidian-notes` skill 与 [视频读取流程](VIDEO_WORKFLOW.md) 复用 P30 缓存，使用本机有效登录态核对新分 P 元数据及字幕：[P31《第五章.k8sPod控制器-Pod控制器9》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=31) CID `500001651222002`、1444 秒、543 条 AI 字幕，[19:24](https://www.bilibili.com/video/BV1PbeueyE8V/?p=31&t=1164)–23:10 主要涉及 Job 的成功次数 `completions` 与并行数 `parallelism`；[P32《第五章.k8sPod控制器-Pod控制器10》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=32) CID `500001651223749`、1495 秒、587 条 AI 字幕，[07:22](https://www.bilibili.com/video/BV1PbeueyE8V/?p=32&t=442)–09:29 主要涉及 CronJob 周期创建 Job 及并发策略；[P33《第六章.k8s Service-Service概念原理1》](https://www.bilibili.com/video/BV1PbeueyE8V/?p=33) CID `500001651225294`、1588 秒、584 条 AI 字幕，[12:43](https://www.bilibili.com/video/BV1PbeueyE8V/?p=33&t=763)–14:46 主要涉及 Service 通过标签选择及就绪状态接续变化的 Pod。各分 P 单独缓存于忽略版本控制的 `.local/bilibili/BV1PbeueyE8V/P031/` 至 `P033/`，已核对标题、CID、时长和相关字幕片段；未完整播放视频或逐帧核对画面，字幕中的命令与 ASR 拼写不直接当作准确 YAML。
+- 书面题依据 Kubernetes v1.22 版 [Job](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/job.md)、[CronJob](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/cron-jobs.md)、[Service](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/service.md) 及 [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) 官方资料。使用现有 VMware v1.22.2 作为书面版本背景；课程 v1.29 的新特性不纳入本题，节点和对象均是假设，不反映实时集群状态。
+- T8 保留 4.64 原题号：假设 master／node1／node2 Ready 且资源足够，仅 master 有 `node-role.kubernetes.io/master:NoSchedule` 污点，目标 DaemonSet 无匹配容忍及额外节点限制；比较 Deployment `replicas: 2` 是否保证两个工作节点各一个，列出 DaemonSet 当前目标节点及无污点 node3 加入后的变化。J1 新场景：`batch-lab` 中 Job `completions: 3`、`parallelism: 2`，当前 succeeded 1、active 1、failed 1，失败预算未耗尽；问 Job 是否完成、至少还需几次成功、parallelism 的意义；同命名空间 CronJob 每分钟调度且 `concurrencyPolicy: Forbid`，上一次 Job 仍活跃时问下一次是否创建及是否终止旧 Job。S1 新场景：`service-lab` 中 ClusterIP Service selector `app: web`，默认不发布未就绪地址，A(web,Ready)、B(web,NotReady)、C(api,Ready)；问普通新请求的后端，A 被 D(web,Ready) 替换后后端与 Service 地址是否需要随 Pod IP 改动。各题仅书面作答，题末有逐项空白模板。
+- 首答尚未提交，不评分或赋技能等级；没有本轮集群连接、用户实操输出或经确认的实际学习时长。Windows 在主题仍进行中时只保存本地记录，暂不触发 checkpoint／派单。
+
+### 4.66 2026-12-12：T8 首答区分 Deployment 副本与 DaemonSet 节点目标
+
+- 用户仅提交 T8a–c；J1、S1 仍未答。T8a 判断 Deployment `replicas: 2` 不能保证 `node1`、`node2` 各一个 Pod，结论正确；理由中称 DaemonSet 也没有逐节点分布机制不准确。T8a 的 Deployment 部分通过，DaemonSet 部分纳入 T8b／c 纠正，不重复测试已正确的结论。
+- T8b 回答“两个 Pod 可能全在 node1、全在 node2 或分开”，将 DaemonSet 误作固定两个自由放置的副本。原场景中 DaemonSet 的目标是每个符合条件的节点一份；`node1`、`node2` 无该污点且资源足够，分别为目标节点；`master` 有 `node-role.kubernetes.io/master:NoSchedule` 且目标 Pod 无匹配容忍，不在本题可调度节点内。T8b 首答未通过。
+- T8c 回答不清楚，并以 Deployment 的 `replicas: 2` 推断新增节点后必有节点无 Pod。该数值只作用于 Deployment，不限制独立 DaemonSet；题设的无污点、Ready、资源足够 `node3` 加入后，DaemonSet 将为其维持一份 Pod，目标总数由 2 变 3。T8c 首答未通过。上述为书面假设的预期，不是 VMware 实时 Pod 状态或已经观察到 Ready。
+- 助手根据 [Kubernetes DaemonSet 官方文档](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) 解释按符合条件节点维持 Pod、节点加入时增加 Pod，及 master 污点需匹配容忍的边界。仅续问 T8b／c，重贴原题 v1.22.2 场景：master、node1、node2 均 Ready 且资源足够，仅 master 有上述 `NoSchedule` 污点；DaemonSet 无匹配容忍和额外节点限制；独立 Deployment `replicas: 2`。T8b 要求写 DaemonSet 当前目标节点和数量；T8c 要求写无污点 node3 加入后的目标节点、数量及 Deployment 副本数是否限制 DaemonSet。复盘紧接讲解，后续正确只记讲解后证据。
+- 观看位置仍 P33，无新集群实操或确认学习时长；Windows 仅保存本地记录，主题未收尾，不触发 checkpoint／派单。
+
+### 4.67 2026-12-12：T8 DaemonSet 讲解后复盘通过，接续 J1
+
+- 用户 T8b 复盘正确列出加入 `node3` 前 DaemonSet 的目标节点为 `node1`、`node2`，目标 Pod 共 2 个且各节点一份。T8c 正确说明 `node3` 符合条件后 DaemonSet 为它增加一份 Pod，并明确 Deployment 的副本数不限制 DaemonSet。结合 4.66 的 T8a 正确结论，T8 书面主线讲解后收尾；保留首次将 DaemonSet 误作固定副本的错误，不当作首次独立正确或间隔无提示检查。
+- 题设只是 v1.22.2 书面推演；“目标 Pod 数”不是实际对象已创建、容器已运行或 Pod 已 Ready 的证据。无本轮真实集群操作，未启动章末评估或赋技能等级。
+- 本次仅接续尚未答的 J1，场景条件不变：`batch-lab` 中 Job `completions: 3`、`parallelism: 2`，当前 `succeeded: 1`、`active: 1`、`failed: 1`，失败重试预算未耗尽；独立 CronJob 每分钟调度、`concurrencyPolicy: Forbid`，10:00 创建的 Job 在 10:01 仍活跃。J1a 问完成与否、至少尚需几次成功及失败 Pod 是否计入成功；J1b 问并行数的含义与是否保证任意时刻恰好 2 个运行；J1c 问 10:01 是否创建新 Job 及旧 Job 是否终止。S1 Service 场景仍保留待答，不记作用户放弃或失败。
+- 观看位置 P33，学习时长未知；Windows 仅保存本地记录，控制器与 Service 检查继续，暂不触发 checkpoint／派单。
+
+### 4.68 2026-12-12：J1 Job 计数与并行正确，Forbid 已解释待复盘
+
+- 用户 J1a 首答为“完成状态1，尚需成功次数2，失败不计数”。已成功 1 次、还需 2 次成功和失败不计成功均正确；“完成状态1”可能只是当前成功计数，没有明确回答 Job 整体是否已完成，不替用户推定。题设 `completions: 3`、`succeeded: 1`，Job 尚未达到完成条件；只复盘这一整体完成判断。
+- 用户 J1b 正确说 `parallelism` 表示并行运行的数量，且不保证恰好两个运行中。核心书面通过；助手补充它是期望并行规模，实际同时活跃数可能因控制器协调、失败与资源等因素偏离，不把“恰好”或硬保证加到用户答案。
+- 用户 J1c 明确表示不清楚、没见过 `concurrencyPolicy: Forbid`；首答无掌握证据。依据 Kubernetes [v1.22 CronJob 官方文档](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/workloads/controllers/cron-jobs.md)讲解：同一 CronJob 的前一次 Job 尚活跃时，`Forbid` 跳过当前调度点的新 Job，不终止旧 Job；它不同于 `Replace`，也不表示将本次运行排队。该策略只约束同一 CronJob 所创建的 Jobs。讲解后仅复盘 J1c。
+- 续问保留原 J1a／c 题号和 v1.22.2 书面背景：`batch-lab` 中 Job `completions: 3`、`parallelism: 2`，当前 `succeeded: 1`、`active: 1`、`failed: 1`，失败预算未耗尽；另有每分钟调度、`concurrencyPolicy: Forbid` 的独立 CronJob，其 10:00 Job 到 10:01 仍活跃。J1a 只问前一个 Job 整体是否完成及一句理由；J1c 只问 10:01 是否创建新 Job、旧 Job 是否继续运行。J1b 已通过不重考，S1 Service 保留待答。
+- 本轮没有集群实操、正式章末等级或确认的学习时长；观看位置 P33，Windows 仅保存本地记录，主题仍继续。
+
+### 4.69 2026-12-12：J1 讲解后复盘通过，P30–P32 入门书面主题收尾
+
+- 用户 J1a 复盘明确写出 Job 整体未完成，理由是 `completions: 3` 而当前只成功 1 次；整体完成状态与 4.68 首答已正确的剩余 2 次、失败不计成功相符。J1a 讲解后书面通过，保留首答“完成状态1”的原始模糊表达。
+- 用户 J1c 复盘正确判断 `Forbid` 下 10:01 不创建新 Job，10:00 的旧 Job 继续运行；“新job的任务会被pass”按上下文理解为跳过该调度点，助手精确补充为“本轮新 Job 未创建”，不是一个已创建的 Job 被终止。J1c 讲解后书面通过，保留首答“不清楚、没见过配置”。J1b 首答已正确，不重复考。
+- P30–P32 当前安排的 T8 DaemonSet 与 J1 Job／CronJob 入门书面题及复盘均完成，主题本轮书面检查收尾；不是第五章正式章末评估，没有技能等级，也没有用户在集群独立运行 DaemonSet、Job 或 CronJob 的实践证据。此收尾满足本项目 Windows 按知识主题本地 checkpoint／专用会话上传交接触发条件；同步状态按实际操作分别记录，不将交接等同于远端已收到。
+- 接续已布置但未答的 S1，仍为 Kubernetes v1.22.2 书面场景：`service-lab` 中 `ClusterIP` Service selector 为 `app: web`，未开启发布未就绪地址；A(web,Ready)、B(web,NotReady)、C(api,Ready)。S1a 问普通新请求可用后端及各原因；S1b 问 A 删除后由 D(web,Ready) 替代且变化完成时，客户端是否需要改用 D 的 Pod IP、Service 的 ClusterIP 是否改变。无本轮真实集群连接或用户实践输出，观看位置 P33，学习时长未知。
+
 ## 5 下次续接
 
-先读 [PROGRESS.md](PROGRESS.md) 和 4.64；D3 资源定位在讲解后迁移通过，旧命令错误与帮助情况保留。下一步答 P30 DaemonSet 入门 T8；用户观看位置仍 P29，P30 仅助手资料准备及讲解，不记作已观看或掌握。未明确进入实操时不连接集群，Mac 只阅读与书面分析。学习时长未知。
+先读 [PROGRESS.md](PROGRESS.md) 和 4.64–4.69；D3 资源定位、T8 DaemonSet、J1 Job／CronJob 的帮助后复盘与原始错误均保留。观看位置 P33；P30–P32 入门书面主题已收尾，下一步接收 S1 Service 首答并逐项反馈。未明确进入实操时不连接集群，Mac 只阅读与书面分析。学习时长未知。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
