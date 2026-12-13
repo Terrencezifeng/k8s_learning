@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-12 用户报告 v2 更新成功、两个 Pod Running／READY 1/1、页面均为 demo version=v2，据此记 L4 结果通过；未贴实际修订、RS／Pod 名或滚动过程原始输出，不编造观察证据。用户要求回滚到健康 v1，L5 已布置：先核对记录的健康 v1 修订及其 APP_VERSION=v1／exec nginx 模板，再指定修订 undo、等待和访问验收，最后同步本地 YAML 为 v1，待用户执行，见 4.77。尚未取得目标修订号或回滚成功证据，S1 暂缓，P33，时长未知。
+状态：2026-12-13 用户已亲手删除本轮 Namespace，按名称查询返回 NotFound，default/nginx Deployment 仍 1/1、原 Service 保留；L6 清理验收通过，本轮 Deployment 配置更新／回滚及排障实操主题收尾，见 4.80。用户操作、用户结果报告与助手代修证据分开保留，不赋独立能力等级。master 上修正后的 YAML 与故障前备份保留复盘；已删除 Deployment 的 revision 6 和旧 Pod IP 仅为历史，不能继续直接回滚。观看 P33，S1 待答，实际学习时长未知，保留草稿而非正式归档。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -788,7 +788,7 @@
 
 ### 4.72 2026-12-12：L2 命名空间和镜像信息通过，L3 Deployment 基线待创建
 
-后续状态：本节保留首次提供的 YAML 原文。4.74 已确认其中 exec nginx -g 'daemon off;' 与本镜像配置冲突，属于待修正的初始失败版本，不再把它当作已成功验证的基线；须按后续取证及修复记录继续。
+后续状态：本节保留首次提供的 YAML 原文。4.74 确认 exec nginx -g 'daemon off;' 与镜像已有配置冲突；4.78 又确认页面路径应为 /var/www/html/index.html。此原始 YAML 含两处镜像适配问题，不再直接复用；最终实测修复基线见 4.78（revision 6）。
 
 - 用户实际执行 kubectl create namespace k8s-lab-rollout-20261212，返回 namespace/k8s-lab-rollout-20261212 created；随后查询显示 Active。用户已亲手完成本轮独立 Namespace 创建，不再记作尚未创建。
 - 用户实际 JSONPath 查询返回容器 nginx、镜像 registry.aliyuncs.com/k8sxio/nginx@sha256:f49a843c290594dcf4d193535d1f4ba8af7d56cea2cf79d1e9554f077f1e7aaa、拉取策略 IfNotPresent；与历史交接摘要相同。本次以用户真实输出确认，L2 完成。该正常 Pod 位于 node2，不推定其他节点已缓存镜像或当前镜像仓库可达。
@@ -876,6 +876,8 @@ spec:
 
 ### 4.75 2026-12-12：实际 daemon off 已确认，L3 最小修复与页面验收待执行
 
+后续状态：本节只修正 daemon 重复；其中页面写入 /usr/share/nginx/html/index.html 的路径后来在 4.78 被实测证明不适配该镜像。后续以 4.78 的 /var/www/html/index.html 和 revision 6 为已验收基线，原过程保留。
+
 - 用户实际执行 default/nginx-5d54fb6d7f-bfdwt 中 nginx 容器的 grep，返回 87:daemon off;。这是同镜像正常容器中配置内容的真实证据；结合故障容器日志及生效 args，确认按 4.74 的最小修复候选推进。记录用户已实际使用 exec 读取配置，不把它写成已编辑故障容器或已修好应用。
 - L3 修复步骤：仍在 master 的 Linux 终端，用 vim 编辑 ~/k8s-labs/rollout-20261212/web-deployment.yaml，将原 exec nginx -g 'daemon off;' 改为 exec nginx，保留启动前写入 demo version=v1 的脚本。配置文件中的 daemon off 已要求前台运行，去除重复的全局参数不应使 Nginx 转为后台。原始失败示例留在 4.72，下面记录本轮修正片段；尚未确认用户实际保存／提交。
 
@@ -916,9 +918,65 @@ spec:
 - 本轮模板覆盖目标 v1 修订号与详情、undo／rollout、资源与 history、两个 HTTP 响应、源 YAML 同步情况。L5 均为待执行计划，不因已给命令记作回滚完成。用户选择从健康 v2 直接回滚，尊重当前范围，不强制先模拟另一个错误镜像；失败演示可后续选择，回滚后实验清理仍待处理。
 - 官方依据：[v1.22 Deployment 历史查询、指定修订回滚及仅恢复模板](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)。无助手集群代操作，S1 暂缓、旧 lab-web 故障另记、观看 P33、时长未知；整个更新／回滚及清理主题仍进行中，Windows 只保存本地文档，不 checkpoint／派单。
 
+### 4.78 2026-12-13：授权登录 master，修复回滚后默认欢迎页并完成实测
+
+后续状态：4.80 已由用户实际完成本轮 Namespace 清理。本节 Pod IP、RS 和 revision 6 均是清理前的验收快照，不能当作当前仍存在；master 上修正后的源 YAML 保留，重建部署时需重新记录修订历史。
+
+- 用户反馈：引用上一轮“预期两个地址均返回 demo version=v1”的验收要求，说明回滚后实际访问显示 Nginx 默认欢迎页，并明确要求助手登录 master 检查排查。授权范围据此扩展为本次实验故障的远程诊断及必要的小范围可逆修复，不能扩展为清理其他工作负载、升级集群或公开暴露新服务。
+- Windows 启动本地 status 显示有上次遗留的三份学习 Markdown、无暂存、相对缓存远端无领先／落后；未核对 GitHub 实时状态。已按新会话补传规则本地 checkpoint 为 41b63b1740ccfeecbbc5af794e40adb859652920，并向注册的“GitHub 同步”会话交接该固定 SHA。派单工具返回成功，未等待或验证远端上传，不能把交接写成 GitHub 已收到。本次新排障记录不在该旧提交内。
+- 连接证据：使用已配置 SSH 别名 vm01，hostname 实际返回 master；客户端与 API Server 版本均 v1.22.2。所有后续 kubectl／curl／exec 在 master 执行，非用户亲手操作，明确分类为助手代查／代修。
+- 修复前状态：Deployment web（k8s-lab-rollout-20261212）READY 2/2、UP-TO-DATE 2、AVAILABLE 2，当前 revision=5、APP_VERSION=v1，启动脚本已为 exec nginx。活动 RS 为 web-6567ff47b5；Pod web-6567ff47b5-4jpzf 在 node1／10.244.1.11、web-6567ff47b5-x64zq 在 node2／10.244.2.9，均 Running／1/1、RESTARTS 0。历史修订实际为 1、2、4、5；不倒推用户具体用了哪个 --to-revision 数字。
+- 复现与定位：直接 curl 两个本轮 Pod IP 均 HTTP 200，但正文为 Welcome to nginx on Debian!；两个容器的 /usr/share/nginx/html/index.html 中均已经是 demo version=v1。这说明回滚后的环境变量／生成文件与 HTTP 实际提供内容不一致，不能只凭 200、Ready 或文件中有 v1 判断业务内容验收通过。
+- 实际镜像内容：nginx -v 返回 nginx/1.6.2；nginx.conf 第 61／62 行分别 include conf.d 和 sites-enabled，实际 /etc/nginx/sites-enabled/default 链接到 sites-available/default，其中 root /var/www/html，index 顺序为 index.html、index.htm、index.nginx-debian.html。/var/www/html/index.html 当时不存在；助手示例写到另一个目录，Nginx 继续提供既有欢迎页。根因是助手先前按常见镜像目录作了未核对的假设，记录并承担示例修正，不归责于用户回滚动作。
+- 同时发现源文件漂移：master 的 /root/k8s-labs/rollout-20261212/web-deployment.yaml 仍为 APP_VERSION=v2，而集群已回到 v1；这符合 rollout undo 不自动修改本地文件的行为。用户是否按上一轮指导编辑过文件未另行推断，本次以实际文件为准。
+- 安全边界与修复：修改前确认文件中旧路径及 value: "v2" 各一次、集群仍为 revision 5，备份为 /root/k8s-labs/rollout-20261212/web-deployment.yaml.before-root-fix-20261213-104621。使用 vim 非交互模式仅将页面路径换为 /var/www/html/index.html，并将源文件环境变量同步为 v1；保留 exec nginx。diff 已核对两处变更，kubectl apply --dry-run=server 成功后才提交本轮 Deployment，未改 default/nginx 或其他命名空间。
+
+```diff
+-              value: "v2"
++              value: "v1"
+-              printf 'demo version=%s\n' "$APP_VERSION" > /usr/share/nginx/html/index.html
++              printf 'demo version=%s\n' "$APP_VERSION" > /var/www/html/index.html
+```
+
+- 实际发布：apply 返回 deployment.apps/web configured；rollout status 在 40 秒超时上限内实际成功。当前 revision=6、APP_VERSION=v1，args 写入 /var/www/html/index.html；新 RS web-5894d864c7 的 DESIRED／CURRENT／READY 均为 2，其他历史 RS 为 0。末次检查只剩下列两个新 Pod，均 Running／READY 1/1／RESTARTS 0：
+
+| Pod | Node | Pod IP | master 实测 HTTP | 正文 |
+| --- | --- | --- | --- | --- |
+| web-5894d864c7-87rmv | node2 | 10.244.2.10 | 200 | demo version=v1 |
+| web-5894d864c7-9qjj5 | node1 | 10.244.1.12 | 200 | demo version=v1 |
+
+- 一致性验收：最终 Deployment READY／UP-TO-DATE／AVAILABLE 均为 2；两次 curl 使用 --noproxy '*'、连接／总超时限制，对上述新 Pod 地址独立实测；kubectl diff -f 源 YAML 无输出、退出码 0，证明当前源文件和集群期望一致。没有将预期结果冒充执行输出，修复提交的修订 6 才是本次由助手实测 HTTP 正确的 v1 基线。
+- 入口边界：实验 Namespace 本次没有 Service 条目；master:30255 属于 default/nginx NodePort，selector 为 app=nginx，实测仍是原来的默认欢迎页。它不选择本轮 app=rollout-web 的 Pod；本次未新增／改动 NodePort。验证本轮应用使用 master 上可达的当前 Pod IP，不能把 Windows 浏览器对 Pod 网段可达性或旧 NodePort 页面算作本轮 HTTP 证据。
+- 教学与进度边界：此前 L3／L4 的页面成功是用户报告，原记录与来源保留；本次发现的是回滚后 revision 5 的真实内容不符，不倒推未提供原始输出的全部历史访问，也不据此赋予／撤销技能等级。回滚后的 v1 模板已由远程读取证实，HTTP 路径问题本次由助手代修并验收，不能计为用户已能独立排查或独立完成该修复。若继续练习，应从修复后的源文件再发 v2，并把 revision 6 作为当前健康 v1 参考，避免回到旧错误路径模板；这只是后续建议，未执行。
+- 资料依据：[Nginx root 指令](https://nginx.org/en/docs/http/ngx_http_core_module.html#root)、[index 查找顺序](https://nginx.org/en/docs/http/ngx_http_index_module.html#index)，实际目录和版本来自服务器原始输出。主题级 Deployment 实验清理尚未进行，资源保留供用户继续学习；旧 lab-web 的 ImagePullBackOff 未纳入本次修复，S1 暂缓，观看 P33，学习时长未知。新记录仅保存本地，未因单次回复额外提交／派单，不声称会话关闭后后台补记。
+
+### 4.79 2026-12-13：用户选择清理本轮实验，L6 删除专用 Namespace 待执行
+
+- 用户确认当前 v1 已验证正常，要求继续带做本次实验资源清理。按默认教学分工由用户在 master 亲手删除并回传验收，助手先只读检查，不将上次远程修复授权扩成无提示代删。本次未执行任何删除命令。
+- 助手只读现状：k8s-lab-rollout-20261212 仍 Active；Deployment web READY 2/2；共有 5 个 RS，活动 web-5894d864c7 为 2/2，其他 4 个为 0；两个 Pod web-5894d864c7-87rmv、web-5894d864c7-9qjj5 均 Running／1/1。查询的 Service、Job、CronJob、DaemonSet、StatefulSet、PVC 未列出对象，另有 Namespace 默认生成的 kube-root-ca ConfigMap 与 ServiceAccount token Secret。只查对象列表，没有读取凭据内容。
+- 清理范围：只删除本轮独立 Namespace k8s-lab-rollout-20261212 及其中资源；不包含 default/nginx、旧 manifest Namespace 的 lab-web 或系统命名空间。master 上实验目录里有源 YAML 与 before-root-fix 备份，本轮作为学习复盘资料保留，不删除该目录或共享镜像缓存。
+- L6-1 待用户执行：master 的 Linux 终端运行 kubectl delete namespace k8s-lab-rollout-20261212 --wait=true --timeout=120s。该命令清理整个实验命名空间，包括 Deployment、历史 RS、Pod 和其中的默认对象，不需逐个删除 Pod；等待删除完成再返回，预期有 namespace deleted 回显。
+- L6-2 待用户执行：kubectl get namespace k8s-lab-rollout-20261212。预期服务器返回该名称 NotFound，作为 Namespace 已消失的证据；不把这种预期 NotFound 当作新故障。若超时或仍 Terminating，保留实际错误／状态，后续根据证据处理，不先记为清理成功。
+- L6-3 待用户执行：kubectl get deployment,svc -n default，用于核对原有 nginx Deployment 与 nginx Service 仍在；这是本轮范围核验，不等同于全局集群健康检查。不会以资源 AGE 推算本次学习时长。
+- 官方核对：[删除 Namespace 连同其中资源及异步删除过程](https://kubernetes.io/docs/tasks/administer-cluster/namespaces/#deleting-a-namespace)、[v1.22.2 kubectl delete 的 wait／timeout 参数](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.22.2/staging/src/k8s.io/kubectl/pkg/cmd/delete/delete_flags.go)。当前实际 Kubernetes 为 v1.22.2，上述使用基础删除和查询，不引入新版特性。
+- 本轮回复附删除、按名称查询、default 资源核对三项空白输出模板，所有成功结果只是预期。待取得清理实际输出后再为整个实验收尾、保存学习总结及按 Windows 规则 checkpoint／派单；当前不提前完成主题或赋独立能力等级。原有用户报告与助手代修证据保留，S1 暂缓、观看 P33、实际学习时长未知，继续本地暂存。
+
+### 4.80 2026-12-13：L6 用户亲手清理验收通过，本轮实操主题收尾
+
+- 用户在 master 实际执行 kubectl delete namespace k8s-lab-rollout-20261212，返回 namespace "k8s-lab-rollout-20261212" deleted；随后执行 kubectl get namespaces k8s-lab-rollout-20261212，服务器返回该 Namespace NotFound。删除回显与按名称确认共同支持本轮命名空间及其中资源已清理。用户没有显式附 wait／timeout 参数，但已有最终 NotFound 证据，不因命令与示例少两个可选参数判为未完成。
+- 用户实际核对 default：nginx Deployment READY 1/1、UP-TO-DATE 1、AVAILABLE 1；kubernetes Service ClusterIP 10.96.0.1、nginx Service NodePort 10.109.7.172、80:30255/TCP 均保留。本次范围核验通过，不扩大为全局网络／DNS 健康检查，也不声称已处理其他旧实验。
+- L6 完成：目标 Namespace 的 web Deployment、实验 RS／Pod 和 Namespace 默认对象随之清理。master 上 ~/k8s-labs/rollout-20261212/web-deployment.yaml 及故障前备份按约保留为复盘材料；本轮未删除源目录、共享镜像缓存、default/nginx 或旧 manifest Namespace 的 lab-web。
+- 本轮可按主题收尾：已完成初检、独立 Namespace 准备、Deployment 创建、启动失败取证、按方案修正、v1／v2 配置更新结果检查、回滚后的模板及页面问题诊断／修复，最终用户亲手清理并验证。当前计划内步骤均已完成或明确保留，暂无阻碍本实验资源清场的卡点；这不是正式第五章章末评估，也不产生技能等级或整体掌握百分比。
+- 用户亲手且有原始输出：L1 版本／节点／Pod 初检，L2 Namespace 创建和镜像读取，L3 对象与发布状态查询、logs --previous／describe／exec grep 取证，L6 Namespace 删除及 default 范围核验。用户报告结果：按方案消除 daemon 重复后的两副本就绪／页面 v1，以及 v2 发布后的两副本／页面结果。回滚后的 v1 模板由助手远程读取证实，但用户实际使用的目标修订号与完整滚动观察输出未提供，不补造。
+- 助手代操作且有远程实测：12-13 获明确授权后发现 Nginx 1.6.2 的 root=/var/www/html，原示例却写 /usr/share/nginx/html；备份并修正源 YAML、同步 APP_VERSION=v1，发布修订 6，两副本 HTTP 均 200、demo version=v1，源文件 diff 为空。该修复不能算用户独立完成；原始示例错误、用户首答、报告与取证过程保留，不因最后成功覆盖帮助链。
+- 本轮关键复盘：CrashLoopBackOff 的具体根因须结合上一实例日志、退出码及事件；命令行 -g 与镜像内 daemon 指令重复会使本例 Nginx 配置解析失败；HTTP 200／Pod Ready 只说明检查端点满足条件，不保证页面内容符合演示版本；Pod 模板回滚与 master 源 YAML 的同步是两件事。本轮 v1／v2 是 APP_VERSION 控制的页面配置演示，不是 Nginx 镜像版本升级。
+- 当前环境与重练边界：实验 Namespace 已删除，之前修复后的 revision 6、RS 和 Pod IP 只作历史证据，不能再对已删除的 Deployment 使用 --to-revision=6。保留的正式源 YAML 使用 exec nginx、/var/www/html/index.html、APP_VERSION=v1；故障前备份仍含旧错误路径，仅用于复盘。若以后重建，须新建 Namespace、核对实时状态，并重新读取新 Deployment 的修订号。
+- 下次学习方向：课程观看仍为 P33，第六章 Service，S1 首答尚未提交，待用户选择继续时接回；不因本轮实验结束自动恢复新考试或将 Service 记为已掌握。旧 lab-web 镜像故障不属本次清理，仍单独保留待处理边界。
+- 记录与同步：实际学习时长未知，未将 VM／Pod AGE、跨日或助手等待计作学习时长，继续暂存、不创建满半小时正式记录。此次资源验收与主题记录完成后满足 Windows 主题收尾 checkpoint／固定 SHA 专用会话派单条件；本地保存、本地提交、请求交接、远端上传按工具实际结果区分，不等待专用会话网络，也不承诺关闭后补记。
+
 ## 5 下次续接
 
-先读 [PROGRESS.md](PROGRESS.md) 和 4.77；L3、L4 已按用户报告验收通过，当前为用户要求的 L5 回滚健康 v1。目标实际修订号尚未提供，先核对 history 中目标 APP_VERSION=v1 且启动行为 exec nginx，再指定修订 undo，核对 rollout、对象与两个 v1 页面，并同步源 YAML 为 v1。不能选初始失败的 daemon 重复模板，也不把演示 v1 当 revision 1。L5 尚未执行或验收，之后安排清理；旧 lab-web 故障另记，S1 暂缓、用户亲手操作、P33、时长未知。
+先读 [PROGRESS.md](PROGRESS.md) 和 4.80；本轮 Deployment 实操与 L6 清理已收尾，用户亲手／用户报告／助手代修的证据边界保留，不重复要求已完成的清理。课程位置仍 P33，下次按用户选择接回 S1 Service 首答或复盘；不自动追加考核。实验 Namespace 已不存在，旧 Pod IP 和 revision 6 不再是可操作对象；重练应基于保留的修正源 YAML，重新创建并记录修订。旧 lab-web 故障另记，实际学习时长未知，草稿未正式归档。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 

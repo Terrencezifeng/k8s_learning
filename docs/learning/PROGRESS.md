@@ -1,6 +1,6 @@
 # 当前学习进度
 
-更新时间：2026-12-12（Asia/Shanghai）。
+更新时间：2026-12-13（Asia/Shanghai）。
 
 评估机制配置更新：2026-11-16；尚未启动章末评估，不新增学习完成度或技能等级，入口见第 9 节。
 
@@ -94,6 +94,12 @@
 
 同日用户报告 v2 更新成功、两个 Pod 均 Running／READY 1/1、两个页面均为 demo version=v2，据此记 L4 结果通过；实际修订、RS／Pod 名和滚动过程原始输出未提交。用户要求直接回滚健康 v1，已布置 L5 的目标历史模板核对、指定修订 undo、rollout／对象／页面验收及本地 YAML 同步；健康 v1 实际修订号尚未取得，回滚尚待执行，见 [PENDING.md](PENDING.md) 4.77。
 
+2026-12-13 用户反馈回滚后显示默认欢迎页并授权助手登录 master。远程实测回滚后的 revision 5 模板已为 v1、两副本 Ready，生成文件也有 v1，但 Nginx 1.6.2 实际 root=/var/www/html，助手示例却写入 /usr/share/nginx/html；源 YAML 还停留在 v2。助手已备份，用 vim 修正路径并同步源文件为 v1，server dry-run 后发布 revision 6；两新副本均 Running／1/1，master 分别访问 10.244.2.10、10.244.1.12 均 HTTP 200、demo version=v1，kubectl diff 为空。这是明确授权的助手代查／代修，不计为用户独立实操；此前用户报告及首答过程保留，见 [PENDING.md](PENDING.md) 4.78。
+
+同日用户选择清理本轮实验。助手只读确认目标 Namespace 仍 Active，web Deployment、5 个 RS 和 2 个就绪 Pod 尚在；已提供 L6 由用户在 master 删除 k8s-lab-rollout-20261212、确认 NotFound 并核对 default 原有资源的命令，待实际执行，清理尚未完成。源 YAML 与备份保留作复盘资料，见 [PENDING.md](PENDING.md) 4.79。
+
+同日用户亲手完成 L6：删除本轮 Namespace 返回 deleted，随后按名称查询 NotFound；default/nginx Deployment 仍 READY 1/1，原 kubernetes／nginx Service 均保留。清理验收通过，本轮 Deployment 配置更新／回滚及排障实操主题收尾，用户操作与助手代修分别保留，无正式章末等级。master 上 YAML 和备份保留；实验修订 6／Pod IP 随资源删除成为历史快照，不能再直接回滚。下次可按用户选择接回 P33 Service 的 S1，见 [PENDING.md](PENDING.md) 4.80，时长未知不正式归档。
+
 | 项目 | 当前结论 | 证据与边界 |
 | --- | --- | --- |
 | 第一阶段目标 | 独立部署应用、理解资源关系、排查常见故障 | 目标尚未整体验收；已完成基础部署练习，完整排障与独立重做尚未验证 |
@@ -107,7 +113,7 @@
 | P33 | 2026-12-12 用户报告已观看；第六章 Service 概念原理 1 | S1 Service 后端选择与 Pod 更替书面场景待答；尚无本段实操证据 |
 | 基础实验 | 四轮基础实验和收尾清理完成 | 用户按指导亲手完成，有真实输出；不是助手代操作，也未据此认定已能脱离提示独立复现 |
 | 旧实验清理与现存对象 | k8s-lab-20261029 有历史清理证据；2026-12-12 实际发现另一命名空间 k8s-lab-manifest-20261029 中的 lab-web | lab-web 位于 node1，0/2、ImagePullBackOff，镜像失败根因未查；两个命名空间不混为同一轮实验 |
-| 本次 Deployment 实操 | 2026-12-12 L1、L2、L3 排障有原始输出；L3 修复后 v1 与 L4 v2 的两副本／页面成功均由用户报告 | L3、L4 据用户报告通过，滚动过程与修订原始输出未提供；L5 目标健康 v1 修订待核对，回滚验收、源文件同步和清理未完成 |
+| 本次 Deployment 实操 | L1–L3 有用户原始输出，v1／v2 有用户结果报告，12-13 助手代修并实测页面正确；用户最终亲手删除 Namespace、确认 NotFound 并核对 default 资源 | 本轮实操与清理已收尾，不等同于独立能力或章末等级。master 源 YAML／备份保留；旧修订和 Pod IP 是已删除实验的历史，不可直接使用 |
 | 实际学习时长 | 未知 | 不用视频时长、对象 AGE、聊天间隔或资料整理耗时推算；本次更新进展，不自动归档为一次满半小时学习 |
 
 ## 2 掌握情况与证据
@@ -122,7 +128,7 @@
 | 创建与定位实验资源 | 历史证据保留；2026-12-12 亲手创建 Namespace、读取镜像信息，并查到本轮 web Deployment／RS／两个 Pod 与发布超时 | 对象已创建但新容器反复退出，基线未可用；旧 lab-web 为 ImagePullBackOff，是另一对象的问题，两处根因均尚未查明 |
 | 扩容 | 将 web 从 1 扩为 2；确认 Deployment 1 个、RS 1 个、Pod 2 个，两个 Pod 各 READY 1/1 | 缩容、滚动更新、回滚、调度分散策略均已完成 |
 | 删除受控 Pod 后观察补建 | 删除 web-5dcdf98765-dpxbr，出现新 Pod web-5dcdf98765-p5sgv，最终恢复 2 个就绪副本 | 已观察完整 watch 中间过程，或所有 Pod 都会自动补建 |
-| 清理与结果验证 | 删除 Deployment 后三类资源查询为空；删除专用 Namespace 后按名称查询返回 NotFound | 已完成新一轮全局集群健康检查 |
+| 清理与结果验证 | 10-29 历史清理通过；12-13 用户再次亲手删除本轮 Namespace，按名称查询 NotFound，并确认 default/nginx Deployment 1/1、原 Service 均保留 | 两轮资源清理与范围核验有原始输出；不推定已完成新一轮全局集群、DNS 或网络健康检查 |
 | 容器退出取证与修复 | 2026-12-12 按指导执行 logs --previous、describe、exec grep，取得 daemon 重复、退出码 1、镜像已在节点及已有 daemon off 的原始证据；用户报告按方案修正后副本与页面恢复 | 属于指导下的真实排障及用户结果报告；修复后无新原始输出，不推定已能脱离指导排查全部 CrashLoopBackOff |
 
 ### 2.2 已有正确书面回答或复述
@@ -218,6 +224,7 @@
 
 ## 7 实验环境
 
+- 2026-12-13 用户授权助手修复默认欢迎页，助手实测版本 v1.22.2、Nginx 1.6.2、root=/var/www/html，代修源 YAML 后发布 revision 6，两副本 HTTP 为 demo version=v1、源文件 diff 为空，证据见 PENDING.md 4.78。随后用户在 4.80 亲手删除整个实验 Namespace 并验收 NotFound；这些 Pod／RS／修订号现为清理前历史，master 源 YAML 和备份保留，default/nginx NodePort 30255 保留。代修不计用户独立能力，清理由用户亲手完成。
 - 2026-10-29 自动校时维护（助手代操作）：三台原有约 23 小时偏差已校正，新增开机校时 helper，Chrony 持续处理挂起恢复后的偏差；服务重新启动与集群检查通过，整机重启/挂起恢复待实测。客户端和 API Server 实查为 v1.22.2。详见 [维护说明](../operations/TIME_SYNC.md)，不计为用户已独立掌握。
 - [集群交接资料](../CLUSTER_CONTEXT.md)记载：VMware 三节点，1 Master + 2 Worker；Kubernetes v1.22.2、containerd 1.5.5、Flannel v0.15.0。
 - 2026-10-28 修复验收时节点全部 Ready；这是历史快照，实时状态需按实际实验需求检查。
@@ -234,7 +241,7 @@
 
 1. Q1–Q5 已书面收尾，T1–T7 的首答与讲解后练习证据见 [PENDING.md](PENDING.md) 4.47–4.58；其中 T7 的 `matchLabels` 与 `In` 组合书面判断正确。不把讲解后正确记为间隔后的独立检查，没有新实操或章末评估结论。
 2. 观看位置为 P33；D1–D3、T8、J1 书面证据和帮助边界保留。用户已选择先实操，S1 Service 首答仍待答、暂缓继续，不记作放弃或通过。旧 Pod 删除顺序等其他未验证细节按原证据保留。
-3. L3、L4 已按用户报告通过，优先接收 [PENDING.md](PENDING.md) 4.77 的 L5：核对健康 v1 的实际修订与模板，再指定修订回滚、验收两个页面 v1 并将源 YAML 同步为 v1。目标实际数字未知，不预设 1／2，不恢复初始 daemon 重复错误。用户选择从健康 v2 直接回滚，不强制失败演示；L5 及清理尚未完成，用户亲手执行、Linux 用 vim、Mac 只书面分析，旧 lab-web 故障另记。
+3. 本轮实操与 L6 清理已收尾，最新原始清理证据和分工总结见 [PENDING.md](PENDING.md) 4.80，不再要求重做清理。下次按用户选择接回 P33 的 S1 Service 或复盘；不自动开始新题。实验 Namespace 已删除，master 源 YAML 和备份保留；重练需新建 Namespace、重新记录修订，不直接使用历史 revision 6 或旧 Pod IP。旧 lab-web 故障另记，实际学习时长未知。
 
 ## 9 章节评估与跨章节复习入口
 
