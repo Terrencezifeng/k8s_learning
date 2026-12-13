@@ -78,6 +78,22 @@
 
 同日 J1a／c 复盘：用户明确说明 `succeeded: 1` 未达到 `completions: 3`，因此 Job 整体未完成；正确判断 `Forbid` 下 10:01 跳过本次新 Job 创建，10:00 的旧 Job 继续运行。`pass` 一词已精确解释为跳过本次调度点，不是已有新 Job 被执行后停止。J1a／c 为讲解后书面通过，保留 J1c 首答“不清楚”；J1b 首答已通过。P30–P32 当前安排的 DaemonSet、Job／CronJob 入门书面检查收尾，不等于第五章正式评估或真实集群技能达标；下一步接续 P33 的 S1 Service，见 [PENDING.md](PENDING.md) 4.69。
 
+同日用户明确选择开始实操，接续 Deployment 更新与回滚。已布置 L1：在 master 查询实际版本、三节点状态、全命名空间 Pod 及拟用独立命名空间 k8s-lab-rollout-20261212；等待用户执行和回传输出，尚无本轮实际结果。S1 Service 书面题保留待答、暂缓继续；观看位置 P33，既有实操证据不变，详见 [PENDING.md](PENDING.md) 4.70。
+
+同日 L1 实际输出已提交：客户端／API Server 均为 v1.22.2，三节点 Ready、containerd 1.5.5，常驻系统 Pod Running／Ready；本轮目标 Namespace 查询 NotFound。另确认 k8s-lab-manifest-20261029/lab-web 存在且为 0/2、ImagePullBackOff，根因未查；此前对象存在性未知已由本次证据补齐。L1 初检操作完成，接续 L2 新建独立 Namespace、读取现有正常 Nginx 的实际镜像及拉取策略，待用户执行；尚未创建本轮应用。详见 [PENDING.md](PENDING.md) 4.71。
+
+同日 L2 用户实际完成本轮 Namespace 创建并查询 Active；从正常 Nginx Pod 读出与交接一致的固定摘要镜像及 IfNotPresent。L2 通过，已提供 L3 的两副本 Deployment YAML、vim 编辑路径及 apply／rollout／对象查询命令，待用户执行。后续 v1／v2 是 APP_VERSION 控制的演示页面版本，属于 Pod 模板配置变更，不冒充 Nginx 镜像升级；尚无本轮应用创建或更新／回滚成功证据，见 [PENDING.md](PENDING.md) 4.72。
+
+同日 L3 实际资源已创建：Deployment web、RS web-65bd89cf69 及两个 Pod 存在；两个 Pod 均在 node2，CrashLoopBackOff、各重启 5 次，Deployment READY 0/2、UP-TO-DATE 2、AVAILABLE 0，rollout status 在 120 秒超时。基线尚未可用，已布置 --previous 日志与 describe 收集真实报错、退出原因和事件，根因待查；不把它混为旧 lab-web 的镜像拉取故障，也不计作用户理论考核失败。见 [PENDING.md](PENDING.md) 4.73。
+
+同日用户提供 L3 的上一实例日志与 describe，并提出查看容器配置：Nginx 报 daemon directive is duplicate in /etc/nginx/nginx.conf:87，Last State 为 Error、Exit Code 1，事件显示镜像已在节点、容器启动后退出。所查副本已定位为助手提供的 -g daemon 设置与配置文件冲突；daemon 的具体 on／off 值未读、尚未修复。下一步从同镜像正常 Pod 读取设置，再修正源 YAML，见 [PENDING.md](PENDING.md) 4.74。用户已新增实际 logs／describe 取证证据，应用尚未恢复。
+
+同日用户通过 exec 读取同镜像正常容器，实际返回 87:daemon off;。已确认最小修复条件，指导用 vim 将本轮 Deployment 启动行改为 exec nginx，再 apply、检查 rollout／两个新副本及页面 v1；这些修复与验收操作尚待执行，不记为基线已恢复。见 [PENDING.md](PENDING.md) 4.75，原失败配置及退出证据保留。
+
+同日用户报告修正后两个 Pod 均 Running／READY 1/1，访问均返回 demo version=v1，据此记 L3 基线验收通过；修复后无新原始输出，不编造 Pod 名、IP、实际修订或远程复验。用户要求继续 v2，已布置 L4：先记健康 v1 修订、打开观察窗口，仅改 APP_VERSION 并发布，再查对象／history 和两个页面 v2，尚待执行。见 [PENDING.md](PENDING.md) 4.76，真实回滚与清理尚未完成。
+
+同日用户报告 v2 更新成功、两个 Pod 均 Running／READY 1/1、两个页面均为 demo version=v2，据此记 L4 结果通过；实际修订、RS／Pod 名和滚动过程原始输出未提交。用户要求直接回滚健康 v1，已布置 L5 的目标历史模板核对、指定修订 undo、rollout／对象／页面验收及本地 YAML 同步；健康 v1 实际修订号尚未取得，回滚尚待执行，见 [PENDING.md](PENDING.md) 4.77。
+
 | 项目 | 当前结论 | 证据与边界 |
 | --- | --- | --- |
 | 第一阶段目标 | 独立部署应用、理解资源关系、排查常见故障 | 目标尚未整体验收；已完成基础部署练习，完整排障与独立重做尚未验证 |
@@ -90,7 +106,8 @@
 | P30–P32 | 2026-12-12 用户报告观看至 P33，故已越过本段 | T8 DaemonSet 与 J1 Job／CronJob 的本轮书面检查已收尾；T8b／c、J1a／c 有讲解后复盘通过证据，J1b 首答正确；无本段实操或正式章末等级 |
 | P33 | 2026-12-12 用户报告已观看；第六章 Service 概念原理 1 | S1 Service 后端选择与 Pod 更替书面场景待答；尚无本段实操证据 |
 | 基础实验 | 四轮基础实验和收尾清理完成 | 用户按指导亲手完成，有真实输出；不是助手代操作，也未据此认定已能脱离提示独立复现 |
-| 当前实验状态 | 专用 Namespace k8s-lab-20261029 及实验工作负载已清理 | 清理有用户输出；后续模拟题中的 lab-web 是否存在仍未知，不能混为同一次部署 |
+| 旧实验清理与现存对象 | k8s-lab-20261029 有历史清理证据；2026-12-12 实际发现另一命名空间 k8s-lab-manifest-20261029 中的 lab-web | lab-web 位于 node1，0/2、ImagePullBackOff，镜像失败根因未查；两个命名空间不混为同一轮实验 |
+| 本次 Deployment 实操 | 2026-12-12 L1、L2、L3 排障有原始输出；L3 修复后 v1 与 L4 v2 的两副本／页面成功均由用户报告 | L3、L4 据用户报告通过，滚动过程与修订原始输出未提供；L5 目标健康 v1 修订待核对，回滚验收、源文件同步和清理未完成 |
 | 实际学习时长 | 未知 | 不用视频时长、对象 AGE、聊天间隔或资料整理耗时推算；本次更新进展，不自动归档为一次满半小时学习 |
 
 ## 2 掌握情况与证据
@@ -101,11 +118,12 @@
 
 | 能力 | 已验证的表现 | 尚不能推定的能力 |
 | --- | --- | --- |
-| 基础查询与读表 | 识别 3 台 Ready Node；读取版本；区分 Pod 名称、Namespace、Node；自行组合并执行指定 kube-system 的 wide 查询 | 全部 kubectl 命令熟练、全部网络路径健康 |
-| 创建与定位实验资源 | 在 k8s-lab-20261029 中确认 Deployment web、RS 和 Pod；经纠正后使用正确 Namespace 查询 | 能独立设计完整应用 YAML 或确认后续模拟题中的双容器 Pod 已创建 |
+| 基础查询与读表 | 历史查询证据保留；2026-12-12 L1 再次亲手读出客户端／服务端 v1.22.2、3 台 Ready Node、containerd 1.5.5 及全局 Pod 状态 | 不推定全部 kubectl 命令熟练或全部网络路径健康；当前另有旧 lab-web 镜像故障待定位 |
+| 创建与定位实验资源 | 历史证据保留；2026-12-12 亲手创建 Namespace、读取镜像信息，并查到本轮 web Deployment／RS／两个 Pod 与发布超时 | 对象已创建但新容器反复退出，基线未可用；旧 lab-web 为 ImagePullBackOff，是另一对象的问题，两处根因均尚未查明 |
 | 扩容 | 将 web 从 1 扩为 2；确认 Deployment 1 个、RS 1 个、Pod 2 个，两个 Pod 各 READY 1/1 | 缩容、滚动更新、回滚、调度分散策略均已完成 |
 | 删除受控 Pod 后观察补建 | 删除 web-5dcdf98765-dpxbr，出现新 Pod web-5dcdf98765-p5sgv，最终恢复 2 个就绪副本 | 已观察完整 watch 中间过程，或所有 Pod 都会自动补建 |
 | 清理与结果验证 | 删除 Deployment 后三类资源查询为空；删除专用 Namespace 后按名称查询返回 NotFound | 已完成新一轮全局集群健康检查 |
+| 容器退出取证与修复 | 2026-12-12 按指导执行 logs --previous、describe、exec grep，取得 daemon 重复、退出码 1、镜像已在节点及已有 daemon off 的原始证据；用户报告按方案修正后副本与页面恢复 | 属于指导下的真实排障及用户结果报告；修复后无新原始输出，不推定已能脱离指导排查全部 CrashLoopBackOff |
 
 ### 2.2 已有正确书面回答或复述
 
@@ -215,8 +233,8 @@
 ## 8 下次起点
 
 1. Q1–Q5 已书面收尾，T1–T7 的首答与讲解后练习证据见 [PENDING.md](PENDING.md) 4.47–4.58；其中 T7 的 `matchLabels` 与 `In` 组合书面判断正确。不把讲解后正确记为间隔后的独立检查，没有新实操或章末评估结论。
-2. 观看位置更新为 P33，进入第六章 Service；D1–D3 的 Deployment 更新／回滚、T8 DaemonSet 和 J1 Job／CronJob 书面主线已有证据，保留首答与帮助后复盘边界。下一步答尚未提交的 S1 Service 书面场景；不把观看计作掌握，也不自动赋章末等级。旧 Pod 删除顺序仅经纠正，其他未验证细节按证据保留。
-3. Mac 仅书面复盘；回到 Windows 且用户明确进入实操时，先确认真实 Namespace、对象名称和状态，再决定练习或故障定位范围。lab-web 的 NotFound 与“只看到一个 Pod”都需实际证据；命令说明执行位置、用途和预期结果，由用户亲手执行，Linux 编辑默认 vim，事后补记输出和解释。
+2. 观看位置为 P33；D1–D3、T8、J1 书面证据和帮助边界保留。用户已选择先实操，S1 Service 首答仍待答、暂缓继续，不记作放弃或通过。旧 Pod 删除顺序等其他未验证细节按原证据保留。
+3. L3、L4 已按用户报告通过，优先接收 [PENDING.md](PENDING.md) 4.77 的 L5：核对健康 v1 的实际修订与模板，再指定修订回滚、验收两个页面 v1 并将源 YAML 同步为 v1。目标实际数字未知，不预设 1／2，不恢复初始 daemon 重复错误。用户选择从健康 v2 直接回滚，不强制失败演示；L5 及清理尚未完成，用户亲手执行、Linux 用 vim、Mac 只书面分析，旧 lab-web 故障另记。
 
 ## 9 章节评估与跨章节复习入口
 

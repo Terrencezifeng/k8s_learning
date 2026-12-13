@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-11-22 用户正确补齐人工查询由 kubectl 发起，经 API Server 访问资源数据，写出 kubectl↔API Server↔etcd。Q5b 讲解后书面通过，Q1–Q5 本轮题目全部收尾，无遗留待答题，见 4.46。观看位置 P21，建议后续进入 P22 控制器，但未记作用户已观看或掌握。无本轮实操，学习时长未知，历史记录尚未归档。
+状态：2026-12-12 用户报告 v2 更新成功、两个 Pod Running／READY 1/1、页面均为 demo version=v2，据此记 L4 结果通过；未贴实际修订、RS／Pod 名或滚动过程原始输出，不编造观察证据。用户要求回滚到健康 v1，L5 已布置：先核对记录的健康 v1 修订及其 APP_VERSION=v1／exec nginx 模板，再指定修订 undo、等待和访问验收，最后同步本地 YAML 为 v1，待用户执行，见 4.77。尚未取得目标修订号或回滚成功证据，S1 暂缓，P33，时长未知。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -763,9 +763,162 @@
 - P30–P32 当前安排的 T8 DaemonSet 与 J1 Job／CronJob 入门书面题及复盘均完成，主题本轮书面检查收尾；不是第五章正式章末评估，没有技能等级，也没有用户在集群独立运行 DaemonSet、Job 或 CronJob 的实践证据。此收尾满足本项目 Windows 按知识主题本地 checkpoint／专用会话上传交接触发条件；同步状态按实际操作分别记录，不将交接等同于远端已收到。
 - 接续已布置但未答的 S1，仍为 Kubernetes v1.22.2 书面场景：`service-lab` 中 `ClusterIP` Service selector 为 `app: web`，未开启发布未就绪地址；A(web,Ready)、B(web,NotReady)、C(api,Ready)。S1a 问普通新请求可用后端及各原因；S1b 问 A 删除后由 D(web,Ready) 替代且变化完成时，客户端是否需要改用 D 的 Pod IP、Service 的 ClusterIP 是否改变。无本轮真实集群连接或用户实践输出，观看位置 P33，学习时长未知。
 
+### 4.70 2026-12-12：用户选择开始 Deployment 更新／回滚实操，L1 初检待执行
+
+- 用户明确表示现在可以开始实操，接续上一轮提出的 Deployment 更新与回滚建议。当前为 Windows 学习会话，本地 status 显示工作树干净、相对缓存远端无领先／落后，remote_checked=false；依据本地记录准备，不进行网络同步等待。
+- 范围与分工：用户在 VMware 集群亲手执行，助手提供命令、核对实际输出并按证据排障；本次未连接 SSH 或代操作。计划按集群初检、建立独立实验基线、正常更新与观察新旧 RS／Pod、模拟失败后回滚验收、清理推进。除初检外均为后续计划，不计为已执行；现阶段不改动现有工作负载。
+- 版本依据：交接快照为 Kubernetes v1.22.2、containerd 1.5.5，三节点 master／node1／node2；课程为 v1.29。先让用户重新读取客户端／API Server 版本和实时节点／Pod 状态，不把 10 月健康快照当作当前结果，也不顺带升级。
+- L1 执行位置与前提：启动三台 VMware 虚拟机后，在 master 的 Linux 终端操作。依次运行 kubectl version -o yaml、kubectl get nodes -o wide、kubectl get pods -A -o wide、kubectl get namespace k8s-lab-rollout-20261212。前两条分别读取实际版本、确认三节点状态；第三条读取全命名空间 Pod 的 STATUS／READY／运行节点；第四条核对拟用独立实验命名空间是否已存在。
+- 预期与边界：版本信息可读，节点预期 master／node1／node2 Ready，常驻系统 Pod 正常运行且就绪，任务 Pod 按其完成状态判断；命名空间若尚未创建，NotFound 是本步可接受结果。若已存在，后续先核对资源归属；报错保留原文。以上都是检查目标，没有虚构任何真实输出，集群是否满足实验条件须等待用户结果。
+- 本轮只布置 L1，末尾提供四条命令各自输出的空白模板。尚未选定应用镜像、生成或应用 YAML；初检之后再按实际网络与已有镜像情况准备，用 vim 编辑 Linux 文件。既有扩容／补建能力不机械重考，S1 仍未答且保留，未因进入实操标为通过或放弃。
+- 官方核对：[v1.22 Deployment 更新与回滚](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)、[v1.22.2 kubectl version 的 YAML 输出实现](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.22.2/staging/src/k8s.io/kubectl/pkg/cmd/version/version.go)、[kubectl 命令说明](https://kubernetes.io/docs/reference/kubectl/)。本项目使用 v1.22.2 支持的基础查询，后续配置也按实际版本核对。
+- 记录状态：学习时长未知；只保存本地学习文档，主题刚开始，未触发章节／主题收尾 checkpoint 或上传派单。没有新增实操等级或完成度；观看进度仍 P33。
+
+### 4.71 2026-12-12：L1 实际初检完成，确认旧镜像故障，准备 L2
+
+- 用户实际执行位置为 master 的 root Linux 终端，提交了 kubectl version -o yaml、kubectl get node -o wide、kubectl get pod -A -o wide，以及目标 Namespace 查询。get node／get pod 单数是有效资源别名，不因与示例复数不同判错。
+- 实际版本：clientVersion.gitVersion、serverVersion.gitVersion 均为 v1.22.2；master、node1、node2 三节点 Ready，地址分别为 192.168.169.3／.4／.5，容器运行时均为 containerd://1.5.5。与交接基线一致，不升级。
+- 实际 Pod：CoreDNS、etcd、API Server、Controller Manager、Scheduler、Flannel、kube-proxy 在本次输出中均 Running 且 READY 满额；Dashboard 相关 Pod 与 default/nginx-5d54fb6d7f-bfdwt 也为 Running、1/1。default Nginx 位于 node2，Pod IP 10.244.2.2。该列表支持继续准备实验，但不等于完成跨节点网络、DNS 或业务访问验收。
+- 新补齐旧实验事实：k8s-lab-manifest-20261029/lab-web 当前确实存在，位于 node1、Pod IP 10.244.1.7、READY 0/2、STATUS ImagePullBackOff。此前资料中“对象是否存在未知”现在获得实际证据；不能把这项和已确认删除的 k8s-lab-20261029 混为同一命名空间。状态支持至少有镜像拉取环节失败，尚无 describe 事件，不能确定网络、镜像地址、认证等具体根因，也不能据此认定所有节点或仓库都不可用。不自动删除或修改旧对象，不强制先修旧题才开始本轮实验。
+- 用户实际查询 kubectl get namespace k8s-lab-rollout-20261212 返回服务器 NotFound，确认本轮目标命名空间当前不存在。用户补充之前为避免影响移除了命名空间；按用户说明记录其清场意图，没有提供本次删除命令／输出，不能补记为此轮已执行删除，也不能推定其指哪个旧命名空间。
+- 助手反馈：L1 查询任务已实际完成，版本、节点及常驻系统 Pod 的初检支持继续准备独立实验；旧 lab-web 镜像故障单独登记。使用新专用 Namespace 的目的是划分本轮资源并明确命令作用范围；具体命名空间内的配置可能影响工作负载，不能笼统说 Namespace 本身导致或修复 ImagePullBackOff。
+- L2 已布置、待执行：仍在 master，创建 k8s-lab-rollout-20261212，再查询确认 Active；随后以 jsonpath 读取 default/nginx-5d54fb6d7f-bfdwt 中各容器的 name、image、imagePullPolicy。使用输出中已确认存在的实际 Pod 名，不猜测镜像或沿用历史标签。新 Namespace 创建成功是预期，不冒充已经执行；已有 Nginx 在 node2 运行并不证明 node1 缓存同一镜像或当前仓库可达。
+- 镜像选择边界：先收集正常运行实例的实际镜像引用与拉取策略，再准备 Deployment YAML。固定摘要的历史镜像见集群交接，但本次尚未确认其仍是现用镜像，后续以实际输出为准；启动与镜像拉取问题按事件定位。官方依据：[v1.22 命名空间作用范围](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/overview/working-with-objects/namespaces.md)、[v1.22 镜像、缓存策略与 ImagePullBackOff](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/containers/images.md)。
+- 记录边界：本轮新增的是用户初检的真实操作证据；没有新 Namespace／Deployment 创建回显或镜像更新、回滚证据。L2 末尾附对应实际输出模板，S1 继续待答且暂缓，观看位置 P33，学习时长未知。Windows 只保存本地文档，实操主题仍进行中，不触发 checkpoint／同步派单。
+
+### 4.72 2026-12-12：L2 命名空间和镜像信息通过，L3 Deployment 基线待创建
+
+后续状态：本节保留首次提供的 YAML 原文。4.74 已确认其中 exec nginx -g 'daemon off;' 与本镜像配置冲突，属于待修正的初始失败版本，不再把它当作已成功验证的基线；须按后续取证及修复记录继续。
+
+- 用户实际执行 kubectl create namespace k8s-lab-rollout-20261212，返回 namespace/k8s-lab-rollout-20261212 created；随后查询显示 Active。用户已亲手完成本轮独立 Namespace 创建，不再记作尚未创建。
+- 用户实际 JSONPath 查询返回容器 nginx、镜像 registry.aliyuncs.com/k8sxio/nginx@sha256:f49a843c290594dcf4d193535d1f4ba8af7d56cea2cf79d1e9554f077f1e7aaa、拉取策略 IfNotPresent；与历史交接摘要相同。本次以用户真实输出确认，L2 完成。该正常 Pod 位于 node2，不推定其他节点已缓存镜像或当前镜像仓库可达。
+- L3 小范围目标：在已确认 Active 的独立 Namespace 中创建 apps/v1 Deployment web，期望 2 副本，标签与选择器均 app: rollout-web，使用上述固定镜像和 IfNotPresent，HTTP readiness 检查 /:80。资源 requests 为 50m／64Mi、limits 为 200m／128Mi；RollingUpdate 的 maxSurge=1、maxUnavailable=0。数值是本轮实验配置，不作为生产容量建议。
+- 演示设计已说明：首先用同一已确认镜像中的 Nginx 提供页面，由 APP_VERSION=v1 控制启动脚本写入 demo version=v1；后续修改为 v2 是 Pod 模板／应用配置变更，可触发真实滚动更新，但不是 Nginx 镜像版本升级。这样先验证发布与回滚机制，再视实际情况安排镜像变更或失败演示；不把缓存镜像视为全节点必定可用。
+- 用户执行位置仍为 master 的 Linux 终端，创建目录 ~/k8s-labs/rollout-20261212，使用 vim 编辑 web-deployment.yaml；以下是本轮完整基线。当前只提供给用户，助手未在服务器创建文件、执行 apply 或代部署。
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: k8s-lab-rollout-20261212
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: rollout-web
+  template:
+    metadata:
+      labels:
+        app: rollout-web
+    spec:
+      containers:
+        - name: nginx
+          image: registry.aliyuncs.com/k8sxio/nginx@sha256:f49a843c290594dcf4d193535d1f4ba8af7d56cea2cf79d1e9554f077f1e7aaa
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_VERSION
+              value: "v1"
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              printf 'demo version=%s\n' "$APP_VERSION" > /usr/share/nginx/html/index.html
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+```
+
+- L3 待执行命令：kubectl apply -f ~/k8s-labs/rollout-20261212/web-deployment.yaml；kubectl rollout status deployment/web -n k8s-lab-rollout-20261212 --timeout=120s；kubectl get deployment,rs,pods -n k8s-lab-rollout-20261212 -o wide。预期为创建回显、rollout 完成、Deployment READY 2/2、一个活跃 RS 及 2 个 Running／Ready Pod；均为预期而非已观测结果，不能要求两个 Pod 必须分处不同节点。超时后保留错误并继续查询，按实际事件排障。
+- 启动脚本用 set -e 使页面写入失败时停止，并以 exec 启动前台 Nginx，页面在应用启动前写入，不借 postStart 处理必需配置；readiness 检查 HTTP 可用性。尚未创建 Service，L3 对象就绪后再检查页面内容、进行 v2 更新与回滚，不把定义 YAML 或 apply 请求成功当作发布完成。
+- 官方核对：[v1.22 Deployment 模板变更与滚动更新](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)、[v1.22 HTTP readiness](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md)、[v1.22 资源请求与限制](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/configuration/manage-resources-containers.md)。YAML 针对用户实测 v1.22.2。
+- 状态：L1、L2 有用户实际操作证据，L3 仅已布置、待执行，题末提供 apply、rollout status、资源查询的对应输出模板。旧 manifest Namespace 的 lab-web 镜像故障仍未排查，S1 保留待答且暂缓，观看位置 P33，学习时长未知。Windows 保存本地文件，主题进行中不触发 checkpoint／同步派单。
+
+
+### 4.73 2026-12-12：L3 对象已创建但容器反复退出，收集真实日志与退出原因
+
+- 用户在 master 实际执行 kubectl rollout status deployment/web -n k8s-lab-rollout-20261212 --timeout=120s，先显示 0 of 2 updated replicas are available，随后 timed out waiting for the condition。这是等待发布超时，不等于删除、停止 Deployment 或找到了根因。
+- 用户实际资源列表：Deployment web 的 READY 0/2、UP-TO-DATE 2、AVAILABLE 0；RS web-65bd89cf69 的 DESIRED 2、CURRENT 2、READY 0，镜像引用与所给基线一致。两个 Pod 为 web-65bd89cf69-4k7xf（10.244.2.6）及 web-65bd89cf69-nhd9c（10.244.2.5），均在 node2、READY 0/1、CrashLoopBackOff、RESTARTS 5。用户未单独贴 apply 回显，但本轮对象已存在由实际查询证实；尚未核对生效的全部 command／args，不假定用户文件与给定 YAML 逐字一致。
+- 评价与边界：本轮已完成对象创建和发布状态查询的真实操作，应用启动／就绪验收未通过。两个新 Pod 已完成节点分配，当前显示的是启动／终止后的重启退避，不是无节点可调度或旧 lab-web 的 ImagePullBackOff；不能由此断定容器进程具体报错、OOM、退出码或根因。UP-TO-DATE 2 是当前模板副本数量，不代表 Ready 2。
+- 助手应按证据修正自己提供的实验脚本：先检查上一实例的 stderr／stdout，以及 describe 中 State、Last State、Reason、Exit Code 和 Events；没有日志前不要求换镜像、改探针、删 Pod 或反复重启，也不把真实失败算作用户概念答错。按原提供 YAML 只有 readinessProbe，其失败本身不会触发容器重启；仍须根据实际事件与生效配置定位。
+- L3 故障排查已布置、待执行：在 master 对 web-65bd89cf69-4k7xf 运行 kubectl logs -n k8s-lab-rollout-20261212 -c nginx --previous --timestamps --tail=80（Pod 名放在 logs 后），再运行 kubectl describe pod web-65bd89cf69-4k7xf -n k8s-lab-rollout-20261212。第一条取得上一次已终止容器实例的日志；第二条确认退出原因／退出码／事件及实际启动配置。先分析一个副本，必要时再与另一个副本交叉核对。
+- 续接消息应给齐 v1.22.2、Namespace、Deployment／Pod 名、两个容器反复退出这一背景；提供两条完整查询命令及对应空白输出模板。允许命令报错原样返回，不虚构日志或预填根因；收集证据后才给针对性修复，再复查 rollout、Pod 状态及页面。
+- 官方依据：[v1.22 Pod 容器状态与退避重启](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/pods/pod-lifecycle.md)。本轮没有助手连接集群或代操作；只有用户上报的真实结果。S1 保留待答，观看位置 P33，学习时长未知，Windows 继续本地保存，实验未收尾不触发 checkpoint／派单。
+
+### 4.74 2026-12-12：真实日志确认 Nginx daemon 重复，核对配置值后最小修正
+
+- 用户实际执行指定 Pod 的 logs --previous --timestamps --tail=80，返回 nginx: [emerg] "daemon" directive is duplicate in /etc/nginx/nginx.conf:87。用户主动提出进入容器查看配置的诊断方向，方向正确。
+- 用户 describe 的真实证据：web-65bd89cf69-4k7xf 容器 State=Waiting／CrashLoopBackOff，Last State=Terminated／Error、Exit Code=1，开始和结束均为 19:47:21，Restart Count=6、Ready=False。command 为 /bin/sh -c，args 与助手给定启动脚本一致，末行为 exec nginx -g 'daemon off;'，APP_VERSION=v1；原镜像摘要一致，Events 明确显示 image already present on machine、Created、Started、BackOff。PodScheduled／Initialized=True，而 Ready／ContainersReady=False。
+- 已确认根因范围：所查副本在 Nginx 配置解析时因 daemon 重复而立即退出，触发默认 Always 下的退避重启；助手给的 -g 添加全局 daemon off，而配置文件第 87 行再次声明 daemon。日志与退出原因支持此配置冲突，不是镜像拉取失败或内存不足的证据。另一副本同 RS 且也曾 CrashLoop，但未独立读取其日志，修复后需一并验收。
+- 助手承担示例修正：首次启动命令未先核对这份镜像的已有 daemon 设置，导致冲突；用户实际 args 与示例吻合，不归责于用户照抄或概念错误。本节只定位冲突，尚未看到配置行具体为 daemon off 还是 daemon on，不能直接宣称去掉 -g 后一定能前台运行。
+- 下一步只读检查：当前新容器反复退出，交互 exec 可能难以进入；使用之前已确认同镜像且正常运行的 default/nginx-5d54fb6d7f-bfdwt 作为配置检查入口。在 master 运行 kubectl exec nginx-5d54fb6d7f-bfdwt -n default -c nginx -- grep -n '^[[:space:]]*daemon' /etc/nginx/nginx.conf，读取实际 daemon 行及行号。此命令直接在容器执行 grep，无需交互 shell，不修改健康工作负载；所得为该容器文件内容，如有配置覆盖或启动改写须结合实际核对，不冒充已读取故障容器文件。
+- 修复候选明确标注条件：确认镜像对应配置已为 daemon off 时，将本轮 master 文件 ~/k8s-labs/rollout-20261212/web-deployment.yaml 中 exec nginx -g 'daemon off;' 改为 exec nginx，保留前台运行且消除重复；若配置为 on，则还需统一为前台运行，不能无条件只删参数。通过 vim 修改 Deployment 的源 YAML，apply 产生新模板，再验收两副本，而不是编辑旧正常 Pod 的运行中文件。当前尚未让用户执行修复 apply，不虚构恢复结果。
+- 官方核对：[Nginx -g 添加全局配置](https://nginx.org/en/docs/switches.html)、[daemon on／off 行为](https://nginx.org/en/docs/ngx_core_module.html#daemon)。Nginx 具体版本未另行查询，不假称已验证版本；本次只使用日志已证实的重复指令与长期支持的 daemon 配置语义。
+- 实践证据新增：用户已按指导成功运行前一实例日志查询及 describe，能由真实输出提出配置检查方向；基线应用仍未就绪，不新增独立排障等级、成功发布或回滚结论。下一条反馈重贴 v1.22.2、对象和关键错误，提供完整只读检查命令及单项输出模板。Windows 仅保存本地学习文件，实操主题未收尾，不提交／派单；S1 暂缓、观看 P33、学习时长未知。
+
+### 4.75 2026-12-12：实际 daemon off 已确认，L3 最小修复与页面验收待执行
+
+- 用户实际执行 default/nginx-5d54fb6d7f-bfdwt 中 nginx 容器的 grep，返回 87:daemon off;。这是同镜像正常容器中配置内容的真实证据；结合故障容器日志及生效 args，确认按 4.74 的最小修复候选推进。记录用户已实际使用 exec 读取配置，不把它写成已编辑故障容器或已修好应用。
+- L3 修复步骤：仍在 master 的 Linux 终端，用 vim 编辑 ~/k8s-labs/rollout-20261212/web-deployment.yaml，将原 exec nginx -g 'daemon off;' 改为 exec nginx，保留启动前写入 demo version=v1 的脚本。配置文件中的 daemon off 已要求前台运行，去除重复的全局参数不应使 Nginx 转为后台。原始失败示例留在 4.72，下面记录本轮修正片段；尚未确认用户实际保存／提交。
+
+```yaml
+          args:
+            - |
+              set -e
+              printf 'demo version=%s\n' "$APP_VERSION" > /usr/share/nginx/html/index.html
+              exec nginx
+```
+
+- 待执行部署与状态检查：kubectl apply -f ~/k8s-labs/rollout-20261212/web-deployment.yaml；kubectl rollout status deployment/web -n k8s-lab-rollout-20261212 --timeout=120s；kubectl get deployment,rs,pods -n k8s-lab-rollout-20261212 -o wide。预期最终 Deployment READY 2/2、两个新 Pod Running／1/1；如超时或失败保留实际结果，不继续改 v2。
+- 预期对象变化说明：args 属于 Pod 模板，修改会触发新 RS／新 Pod；旧 web-65bd89cf69 可能以 0 副本保留作修订历史，不能把 RS 列表不止一个当作修复失败，也不要求手工删除旧 RS。所有新对象名称和成功状态均待实际输出，不能预编哈希或宣称已恢复。
+- L3 页面验收待执行：在 rollout 成功，且查询中仅剩两个新 Running／1/1 Pod 后，再在 master 用 kubectl get pods -n k8s-lab-rollout-20261212 -l app=rollout-web -o jsonpath='{.items[*].status.podIP}' 获取当前两个 Pod IP，逐个 curl --noproxy '*' -fsS --connect-timeout 3 --max-time 5 http://IP/，预期每个返回 demo version=v1。回复中提供完整 for 循环，无需用户手填 IP；若仍有旧 Terminating Pod，等待其退出后再运行循环，避免把旧地址当成新副本验收。
+- 验收证据必须覆盖：修正已提交、rollout 完成、两副本 Ready，以及两个页面内容均为 v1。用户只读出 daemon off 尚不满足这些条件。题末提供 apply、rollout、对象查询、HTTP 访问四项实际输出模板；步骤有条件未执行时如实填写，不预填成功结果。
+- 官方依据沿用已核对资料：[Nginx daemon 配置](https://nginx.org/en/docs/ngx_core_module.html#daemon)、[v1.22 Deployment 模板更新与 RS 历史](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)。不引入新版本 API，不编辑旧正常 Pod 的运行中文件，助手未代操作服务器。
+- 学习记录边界：本轮新增的是配置检查实际证据和待执行修复计划，不是成功发布、回滚或独立排障达标。旧 lab-web 的 ImagePullBackOff 另记，S1 暂缓，观看 P33，学习时长未知；Windows 保存本地记录，主题仍进行中，不 checkpoint／派单。
+
+### 4.76 2026-12-12：用户报告 L3 修复及 v1 验收通过，L4 v2 更新待执行
+
+- 用户报告修改后两个 Pod 均 Running／READY 1/1，访问均返回 demo version=v1，并明确要求继续做 v2 滚动更新。按用户结果报告记 L3 修复与页面验收通过；没有新原始输出，不能编造 Pod／RS 哈希、IP、实际修订号或 rollout 回显，也不能写成助手远程复验。原始 daemon 冲突及助手示例修正过程保留。
+- L4 背景：Kubernetes v1.22.2、Namespace k8s-lab-rollout-20261212、Deployment web、2 个健康 v1 副本（用户报告）。继续原镜像、修正后的 exec nginx、RollingUpdate maxSurge=1／maxUnavailable=0，只改 Pod 模板环境变量 APP_VERSION 的 v1 为 v2；这是应用配置／页面演示版本变化，不是 Nginx 镜像升级。
+- 先在 master 记录健康 v1 的实际修订号，命令为 kubectl get deployment web -n k8s-lab-rollout-20261212 -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}{"\n"}'。此前修复 args 也产生过模板变更，不能将页面 v1 等同于 revision 1，也不预设当前值为 2；此值用于后续正确回滚。
+- 观察终端和操作终端都连接 master。先在观察终端运行 kubectl get pods -n k8s-lab-rollout-20261212 -l app=rollout-web -o wide -w 并保持；操作终端用 vim ~/k8s-labs/rollout-20261212/web-deployment.yaml 将 APP_VERSION 改为 v2，启动行继续 exec nginx。记录新 Pod 出现、就绪变化、旧 Pod 退出的关键行；未捕获则如实记未捕获，不伪造精确顺序。结束时 Ctrl+C 只退出客户端观察。
+- 操作终端依次提交并检查：kubectl apply -f ~/k8s-labs/rollout-20261212/web-deployment.yaml；kubectl rollout status deployment/web -n k8s-lab-rollout-20261212 --timeout=120s；kubectl get deployment,rs,pods -n k8s-lab-rollout-20261212 -o wide；kubectl rollout history deployment/web -n k8s-lab-rollout-20261212。预期新 RS 管理 2 个就绪副本，旧 RS 可缩至 0 保留历史；演示 v2 不等于 Deployment revision 2，所有实际对象与修订值待输出。
+- rollout 成功且列表只剩两个新 Running／1/1 Pod 后，再用前轮同范围 JSONPath 获取 Pod IP 的 for 循环，逐个 curl --noproxy '*' -fsS --connect-timeout 3 --max-time 5；预期两次均返回 demo version=v2。若仍有旧 Terminating Pod，等退出再访问；发布失败则保留报错和状态，先排障，不将混合版本视为最终验收。
+- 本轮提供五项实际输出模板：更新前健康 v1 修订、Pod 观察关键行、apply／rollout、更新后资源与 history、两个 HTTP 响应。L4 均为待执行指导，不能据命令已给出记作更新完成；无新等级或章末评估。
+- 官方依据：[v1.22 Deployment 模板变更、新 RS 与滚动更新](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)。基线恢复仅是整个实操的一步，失败演示、回滚与清理尚未完成；S1 暂缓、旧 lab-web 镜像故障另记，观看 P33，时长未知。Windows 保存本地文件，主题未收尾不 checkpoint／派单。
+
+### 4.77 2026-12-12：用户报告 L4 v2 成功，L5 指定健康 v1 回滚待执行
+
+- 用户报告 v2 已更新成功，两个 Pod 均 Running／READY 1/1，访问均返回 demo version=v2，并明确要求继续回滚 v1。按用户结果报告记 L4 发布结果与页面验收通过；未提交修订号、RS／Pod 名、watch 关键行或原始 rollout 输出，不能补造完整滚动过程、独立能力等级或助手远程复验。
+- L5 背景：沿用 v1.22.2、Namespace k8s-lab-rollout-20261212、Deployment web，当前为用户报告的健康 v2。目标是修复 daemon 冲突后的健康 v1，而不是首次失败的初始 v1。用户未贴 L4 更新前记录的健康 v1 实际修订号，因此不得直接填写 1 或 2；页面版本号与 Deployment revision 不等同。
+- 在 master 同一操作终端先执行 kubectl rollout history deployment/web -n k8s-lab-rollout-20261212。使用 read -r -p '输入上轮记录的健康 v1 修订号：' V1_REVISION 接收用户实际记录的数字，再执行 kubectl rollout history deployment/web -n k8s-lab-rollout-20261212 --revision="$V1_REVISION" 核对模板：APP_VERSION=v1，启动脚本末行为 exec nginx，无初始重复的 -g daemon 参数。若未记录或无法确认目标，先回传历史／模板信息，暂不执行后续 undo；这是必要目标事实核对，不另设权限审批。
+- 仅目标模板核对无误后，在同一终端执行 kubectl rollout undo deployment/web -n k8s-lab-rollout-20261212 --to-revision="$V1_REVISION"；kubectl rollout status deployment/web -n k8s-lab-rollout-20261212 --timeout=120s；kubectl get deployment,rs,pods -n k8s-lab-rollout-20261212 -o wide；kubectl rollout history deployment/web -n k8s-lab-rollout-20261212。回滚恢复目标 Pod 模板，本题 replicas 仍为 2；RS 可复用已有历史模板，修订号通常继续增加而非退回旧数字。所有实际结果待用户输出。
+- HTTP 验收沿用完整的 Pod IP for 循环，范围仅本 Namespace、标签 app=rollout-web，curl --noproxy '*' -fsS --connect-timeout 3 --max-time 5。仅当 rollout 成功，且只剩两个 Running／1/1 的新 Pod 后执行，预期两个响应均为 demo version=v1；旧 Terminating Pod 先等退出，回滚未完成时不把混合版本当最终结果。
+- 源文件一致性：rollout undo 修改集群对象，不会改 master 上的 ~/k8s-labs/rollout-20261212/web-deployment.yaml。回滚验收成功后用 vim 将该文件 APP_VERSION 的 value 改回 v1，保留 exec nginx 修复；这一步同步本地期望，不要求再 apply 一次来代替 undo 验收。后续不应拿仍写 v2 的旧文件当 v1 期望。
+- 本轮模板覆盖目标 v1 修订号与详情、undo／rollout、资源与 history、两个 HTTP 响应、源 YAML 同步情况。L5 均为待执行计划，不因已给命令记作回滚完成。用户选择从健康 v2 直接回滚，尊重当前范围，不强制先模拟另一个错误镜像；失败演示可后续选择，回滚后实验清理仍待处理。
+- 官方依据：[v1.22 Deployment 历史查询、指定修订回滚及仅恢复模板](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)。无助手集群代操作，S1 暂缓、旧 lab-web 故障另记、观看 P33、时长未知；整个更新／回滚及清理主题仍进行中，Windows 只保存本地文档，不 checkpoint／派单。
+
 ## 5 下次续接
 
-先读 [PROGRESS.md](PROGRESS.md) 和 4.64–4.69；D3 资源定位、T8 DaemonSet、J1 Job／CronJob 的帮助后复盘与原始错误均保留。观看位置 P33；P30–P32 入门书面主题已收尾，下一步接收 S1 Service 首答并逐项反馈。未明确进入实操时不连接集群，Mac 只阅读与书面分析。学习时长未知。
+先读 [PROGRESS.md](PROGRESS.md) 和 4.77；L3、L4 已按用户报告验收通过，当前为用户要求的 L5 回滚健康 v1。目标实际修订号尚未提供，先核对 history 中目标 APP_VERSION=v1 且启动行为 exec nginx，再指定修订 undo，核对 rollout、对象与两个 v1 页面，并同步源 YAML 为 v1。不能选初始失败的 daemon 重复模板，也不把演示 v1 当 revision 1。L5 尚未执行或验收，之后安排清理；旧 lab-web 故障另记，S1 暂缓、用户亲手操作、P33、时长未知。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
