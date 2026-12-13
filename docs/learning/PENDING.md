@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-13 用户已亲手删除本轮 Namespace，按名称查询返回 NotFound，default/nginx Deployment 仍 1/1、原 Service 保留；L6 清理验收通过，本轮 Deployment 配置更新／回滚及排障实操主题收尾，见 4.80。用户操作、用户结果报告与助手代修证据分开保留，不赋独立能力等级。master 上修正后的 YAML 与故障前备份保留复盘；已删除 Deployment 的 revision 6 和旧 Pod IP 仅为历史，不能继续直接回滚。观看 P33，S1 待答，实际学习时长未知，保留草稿而非正式归档。
+状态：2026-12-14 用户完成 RB3 清理，助手结合相关 history、录制日志、保留文件和集群状态只读验收通过，见 4.102。k8s-lab-rollback-20261213 已 NotFound；master 源清单 APP_VERSION=v1、既有录制日志和工具配置保留，default 原 nginx 与 Service 正常、NodePort 实测 HTTP 200。本轮回滚巩固实操主题已收尾，按 Windows 规则本地 checkpoint 后交专用会话上传，不把派单当作远端完成。修订 6／旧 Pod 地址仅为已删除实验的历史证据；默认回滚分支未覆盖与助手补查边界保留，不赋独立等级。P33／S1 未推进，时长未知，草稿保留。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -974,9 +974,328 @@ spec:
 - 下次学习方向：课程观看仍为 P33，第六章 Service，S1 首答尚未提交，待用户选择继续时接回；不因本轮实验结束自动恢复新考试或将 Service 记为已掌握。旧 lab-web 镜像故障不属本次清理，仍单独保留待处理边界。
 - 记录与同步：实际学习时长未知，未将 VM／Pod AGE、跨日或助手等待计作学习时长，继续暂存、不创建满半小时正式记录。此次资源验收与主题记录完成后满足 Windows 主题收尾 checkpoint／固定 SHA 专用会话派单条件；本地保存、本地提交、请求交接、远端上传按工具实际结果区分，不等待专用会话网络，也不承诺关闭后补记。
 
+### 4.81 2026-12-13：用户选择补习 Deployment 回滚基础命令
+
+- 用户原意：“继续给我一些关于回滚的基础命令，我对这一块还是不够熟悉”。这是已完成实操后的主动巩固请求，不将既有证据取消，也不认定已掌握熟练操作。
+- 依据本地记录接续；本地 status 为 clean、ahead_cached=0、behind_cached=0、remote_checked=false，未在本轮核对远端。没有遗留待交接变化，不重复派单。本轮仅保存新讲解记录，不因一次答疑触发 checkpoint／网络上传。
+- 版本与边界：针对实际 Kubernetes／kubectl v1.22.2，已核对官方 release-1.22 Deployment 文档及命令参考。上次 Namespace 已删除，本轮不连接节点、不重建实验、不执行回滚。以下统一设为书面示例：master 上 kubectl 操作假设存在的 rollback-lab/web，容器名 nginx，副本数 2；修订 1 须经 history 详情查证为目标健康模板，不能认定历史真实实验的 v1 就是修订 1。
+- 核心顺序：列出保留修订 → 查看目标模板 → 选择回滚方式 → 等待发布完成 → 查看对象并核对业务响应。示例命令如下（非实际执行记录）：
+
+```bash
+# 只读：查看保留修订；CHANGE-CAUSE 为 <none> 不代表没有历史
+kubectl rollout history deployment/web -n rollback-lab
+
+# 只读：查看修订 1 的 Pod 模板，核对镜像、环境变量、启动参数
+kubectl rollout history deployment/web -n rollback-lab --revision=1
+
+# 变更：回到上一个修订，不自动挑选最后一个健康修订
+kubectl rollout undo deployment/web -n rollback-lab
+
+# 变更：明确指定目标修订；与上一条是两种选择，勿当成连续步骤执行
+kubectl rollout undo deployment/web -n rollback-lab --to-revision=1
+
+# 只读等待：回滚请求返回 rolled back 不等于 Pod 发布已完成
+kubectl rollout status deployment/web -n rollback-lab --timeout=120s
+
+# 只读：查看 Deployment、RS、Pod 的实际状态及当前 Pod IP
+kubectl get deployment,rs,pods -n rollback-lab -o wide
+```
+
+- 参数拆解：deployment 是资源类型、web 是对象名、-n 指 Namespace。history 的 --revision 用来查看，undo 的 --to-revision 用来回滚；不混用。若目标模板为 APP_VERSION=v1，需在 history 详情核对，回滚后还须访问当前两 Pod 的页面验证 demo version=v1，不能仅凭 Ready／HTTP 200 判断演示版本。
+- 常见边界：回滚恢复 .spec.template，不恢复副本数、独立 Service／ConfigMap 内容或数据库；回滚后修订号通常继续递增，业务回 v1 不等于修订号回 1。undo 不修改 master 源 YAML，后续 apply 仍以该文件为准，需要同步期望模板；--timeout 是结束客户端等待，不是取消回滚或自动恢复。历史依赖保留的 RS，删除实验后无法直接使用旧修订。
+- 官方来源：[v1.22 Deployment 文档](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)、[history 命令参考](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_history/)、[status 命令参考](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_status/)。仅使用已核对的基础命令，未引入新版专有参数。
+- 状态：已讲解、待用户反馈或后续练习；没有布置考试，不生成作答模板，不记实操通过或新增技能等级。观看仍 P33，S1 Service 继续待答、暂缓；实际学习时长未知，不生成正式记录。
+
+### 4.82 2026-12-13：用户进入回滚巩固实操，布置 RB0 健康基线
+
+- 用户原意：希望获得操作场景并在自己集群实操，明确目前 Windows 集群已启动。属于本轮用户亲手实验授权；助手不因此代连 SSH 或执行集群变更。集群“已启动”为用户报告，实际版本、节点与新对象状态仍需原始输出。
+- 依据本地学习记录及已核对的官方 release-1.22 Deployment 文档接续，远端本轮未核对。status 为 dirty、未暂存，改动是本会话上一轮 4.81 的学习记录，不属于新会话遗留；不重复 checkpoint／派单，也不做网络同步。
+- 目标与分批安排：RB0 创建健康的两副本 v1，记录修订及两个页面；RB1 通过 APP_VERSION=bad 模拟启动配置错误，收集日志、RS／Pod 和发布状态，再由用户练习默认 undo 及验收；RB2 在健康 v1 基础上依次发布 v2、v3，再查 history 选择 v1 对应修订，练习显式 --to-revision。RB1／RB2 目前仅说明场景，尚未发故障注入步骤，不计作待答考试或已执行。
+- 本轮只布置 RB0，执行位置 master。先 kubectl version --short、kubectl get nodes -o wide、kubectl get namespace k8s-lab-rollback-20261213。版本预期仍 v1.22.2、三节点 Ready、新 Namespace 应 NotFound；版本变化、节点异常或目标 Namespace 已存在时保留输出并先反馈，不覆盖已有实验。满足前提后创建该 Namespace。
+- 在 master 新建目录 /root/k8s-labs/rollback-20261213，以 vim 创建 web-deployment.yaml；不改上轮已保留的源文件或 default 资源。Deployment 为 apps/v1、web、Namespace=k8s-lab-rollback-20261213、replicas=2、revisionHistoryLimit=10、selector／Pod label app=rollback-web；RollingUpdate 使用 maxSurge=1、maxUnavailable=0。
+- 容器名 nginx，沿用已实测镜像 registry.aliyuncs.com/k8sxio/nginx@sha256:f49a843c290594dcf4d193535d1f4ba8af7d56cea2cf79d1e9554f077f1e7aaa、IfNotPresent。env APP_VERSION=v1；command=[/bin/sh,-c]，args 依次 set -eu；若 APP_VERSION=bad 则向 stderr 输出 Invalid APP_VERSION=bad 并 exit 1；否则 printf 'demo version=%s\n' "$APP_VERSION" > /var/www/html/index.html；exec nginx。bad 分支是本轮显式加入的故障模拟；沿用已验证的服务目录和前台设置，避免重复旧示例错误。
+- readinessProbe 使用 httpGet path=/ port=80、initialDelaySeconds=2、periodSeconds=3；containerPort=80；requests cpu=50m/memory=64Mi、limits cpu=200m/memory=128Mi。无新 Service，通过实时 Pod IP 从 master 访问页面。不会借 default NodePort 30255 验证此实验。
+- RB0b 创建与查询：kubectl apply --dry-run=server -f web-deployment.yaml 通过后再 apply；kubectl rollout status deployment/web -n k8s-lab-rollback-20261213 --timeout=120s；kubectl get deployment,rs,pods -n k8s-lab-rollback-20261213 -o wide；kubectl rollout history deployment/web -n k8s-lab-rollback-20261213。期望 Deployment 2/2 且两 Pod 各 1/1，实际修订以输出为准，不预设为上轮 revision 6。出现失败或超时保留现象和日志，不删除重建或重复 apply 掩盖取证。
+- RB0c 业务验收：给出 master Bash for 循环，用 kubectl get pods -l app=rollback-web 的实时 status.podIP 逐个 curl -fsS --connect-timeout 3 --max-time 5 http://$pod_ip/；期望各返回 demo version=v1。用户回填 RB0a 前置输出、RB0b 发布／对象／历史输出、RB0c 两个页面结果的空白模板。
+- 状态：全部待执行／待证据，仅为指导实验，不是正式章末评估，不新增熟练度／等级。观看仍 P33，S1 Service 暂缓；上轮实操帮助边界和实际清理证据保留。实际学习时长未知，不生成正式记录。
+- 来源：[v1.22 Deployment 官方文档](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)，已核对模板修订、RollingUpdate 参数与回滚机制；本轮未升级集群。
+
+### 4.83 2026-12-13：用户确认实操默认只给必要信息和要求
+
+- 用户原意：“在我进行实操的时候，只需要提供必要的信息和要求给我即可，具体的命令可以不提供给我，方便我自己去操作这些命令进行熟悉”。已更新 AGENTS.md 第 2 节与 PROFILE.md，作为长期实操教学偏好。
+- 后续默认给完整且必要的场景、适用版本、对象／参数、目标和验收要求；具体命令由用户自行组织，不主动给待练操作的命令或脚本。用户需要提示时按需给思路，明确需要具体命令时再提供；必要起始配置可作题设，不提前提供待练步骤的解法。已有考核的完整背景、题号与空白模板约定保留。
+- 本次仅确认教学方式，不追加题目、不考核、不要求立即提交额外输出。RB0 仍待用户实际结果，前轮提供命令／YAML 的历史保留；之后即使执行成功，也不将这些已获示例的步骤标为完全无提示独立完成。RB1／RB2 尚未布置具体操作。
+- 课程仍 P33、S1 暂缓、实际学习时长未知；本地保存，不因偏好确认单独触发提交／上传，不生成正式学习记录或能力等级。
+
+### 4.84 2026-12-13：按新偏好重布 RB0，仅提供必要参数和验收标准
+
+- 用户明确要求按只给必要参数、要求和验收标准的方式重新布置 RB0，自行组织命令。本轮重述完整题设，不给操作命令、完整 YAML、启动脚本或循环；不借用“提示”提前给出解法，不引入新故障或考题。
+- RB0 目标和参数沿用 4.82：master 执行，实际版本参考 v1.22.2；独立 Namespace=k8s-lab-rollback-20261213；Deployment=web、2 副本、app=rollback-web、容器=nginx，固定摘要镜像和 IfNotPresent 不变。APP_VERSION=v1，监听 80；RollingUpdate maxSurge=1／maxUnavailable=0；revisionHistoryLimit=10；HTTP readiness /:80、初始延迟 2 秒／周期 3 秒；requests=50m／64Mi、limits=200m／128Mi。源清单路径 /root/k8s-labs/rollback-20261213/web-deployment.yaml。
+- 启动行为仅用文字定义：APP_VERSION=bad 时打印 Invalid APP_VERSION=bad 并退出码 1；正常值生成 /var/www/html/index.html，内容 demo version=<APP_VERSION>，然后 Nginx 持续前台运行，兼容镜像已有前台配置。当前只运行 v1，不注入 bad、不发布 v2；这段需求是后续 RB1 故障模拟的前置条件，启动脚本由用户自己组织。
+- RB0a 核实实际客户端／服务端版本、master／node1／node2 的 Ready 状态和目标 Namespace 是否存在。若已按上轮开始创建，直接核对并验收，不删除重来；异常或同名对象用途冲突时先回传证据。范围限本轮独立实验对象，不把上轮旧修订当成当前修订。
+- RB0b 验收：配置校验通过，发布完成；Deployment 的 READY=2/2、UP-TO-DATE=2、AVAILABLE=2；当前运行的两 Pod 各 Running／1/1；记录当前 v1 对应的实际修订号，不预填 1；保留 RS／Pod 的实际状态。提交使用的清单、组织的命令及输出，便于核查启动行为和参数。
+- RB0c 验收：从 master 直接访问当前两个 Pod 各自 IP 的 80 端口根路径，两者均 HTTP 200 且响应体 demo version=v1；不以欢迎页或单个 Pod 成功代替双副本页面证据。保留两 Pod 名／IP 与各自访问结果。
+- 消息末尾按 RB0a／b／c 顺序附空白回填模板，含必要的命令、实际输出、v1 实际修订及两页面结果，不预填答案。仍待用户实际操作，不记新通过、独立能力或等级；4.82 早先已给过示例的帮助历史保留。观看 P33、S1 暂缓、时长未知；本轮本地保存，不触发提交／网络同步。
+
+### 4.85 2026-12-13：用户授权只读检查，RB0 健康基线验收通过
+
+- 用户明确说“你可以访问集群进行检查”。助手通过已配置 vm01（master）SSH 只读查看实际版本、节点、指定 Namespace／Deployment／RS／Pod／Service、源清单、发布状态及历史，并从 master HTTP GET 两个 Pod；未代建、改文件、apply、回滚或注入 bad。只读验收授权不扩为代操作后续实验。
+- RB0a 通过：客户端／服务端实际均 v1.22.2，master／node1／node2 均 Ready，运行时 containerd 1.5.5；目标 Namespace=k8s-lab-rollback-20261213 为 Active。只确认本次范围，不扩大为全局 DNS／网络或其他旧实验健康。
+- RB0b 通过：apps/v1 Deployment web，UID=3bf139a5-b425-4455-9850-246f0357a889，generation=observedGeneration=1，实际 revision=1；replicas／updatedReplicas／readyReplicas／availableReplicas 均 2，发布状态成功。history 当前仅修订 1，CHANGE-CAUSE=<none>，这是当前新实验的健康 v1 修订，不是上轮已删除 Deployment 的旧修订。
+- 实际 RS=web-74b5c8759b，DESIRED／CURRENT／READY 均 2。Pod web-74b5c8759b-224g8（UID=81462adc-b60d-48ce-bf58-a47c5bb82bdc，10.244.2.12）及 web-74b5c8759b-z66zc（UID=3bd8483e-3690-4223-a941-ee05d5b71ed8，10.244.2.11）均在 node2，Running／1/1、restartCount=0，ownerReferences 指向该 RS；本轮无逐节点分散要求，不因同节点判失败。
+- 已核对集群 Pod 模板及 /root/k8s-labs/rollback-20261213/web-deployment.yaml：容器 nginx、固定摘要镜像 registry.aliyuncs.com/k8sxio/nginx@sha256:f49a843c290594dcf4d193535d1f4ba8af7d56cea2cf79d1e9554f077f1e7aaa、IfNotPresent；APP_VERSION=v1、selector／Pod label app=rollback-web、80 端口、RollingUpdate maxSurge=1／maxUnavailable=0、historyLimit=10、HTTP readiness /:80／delay 2 秒／period 3 秒、requests=50m／64Mi、limits=200m／128Mi 均符合题设。
+- 启动行为核对：shell 脚本使用 set -e，bad 时输出 Invalid APP_VERSION=bad 到 stderr 后 exit 1；正常时创建 /var/www/html、按变量生成 index.html，exec nginx。增加 mkdir 不影响题设，未将与早期示例 set -eu 的形式差异判错。bad 分支只检查了配置，没有实际触发，因此不能记 RB1 故障注入或恢复已完成。
+- RB0c 通过：master 分别访问 http://10.244.2.12/ 与 http://10.244.2.11/，两次 curl 均 exit 0、HTTP 200、响应体 demo version=v1。页面内容与 env 一致，不是上轮的默认欢迎页。当前没有实验 Service，未用 default NodePort 30255 替代验收。
+- 检查中一条 get 请求把资源参数误写成 web,pods，出现该错误对象名的 NotFound；助手已更正为 deployments,pods 并成功读取实际对象。这是助手只读查询语法错误，不是 web 缺失，不应记录为集群故障或要求用户修复。
+- 证据边界：确认用户准备后的实际配置和运行结果符合 RB0；部署本身不是本轮助手代做。用户亲手执行的完整命令／创建过程未提供，不能据助手检查推定用户已独立熟练查询或部署；此前已提供示例的帮助历史保留，不新增章末等级。
+- 后续优先 RB1：当前健康目标修订=1；后续可用 APP_VERSION=bad 形成失败更新，先取证再练习回滚及验收，按用户偏好只给必要题设和要求。本轮仅报告 RB0 检查结果，不追加新题／故障操作；RB1、RB2 均未开始。资源保留，旧 lab-web 故障不属本次检查。
+- 记录：观看仍 P33，S1 Service 暂缓；实际学习时长未知，暂存而不形成满半小时正式记录。RB0 是本轮回滚巩固的基线检查，RB1／RB2 未完成，不据一次基线通过判整个主题收尾；本轮仅保存本地，不提交／派单。
+
+### 4.86 2026-12-13：授权 history 辅助复核，解释 curl Pod_IP 的适用范围
+
+- 用户原意：后续检查其实际操作时，可以通过 history 看具体命令并指出不规范之处；自述刚刚用 curl pod_ip 访问 Nginx，询问这样是否不规范。已保存到 AGENTS.md 第 2 节与 PROFILE.md，属于明确的实验相关历史只读查看授权，不扩为代操作或无关历史检查。
+- 助手只读检查 master：curl 实际版本 7.29.0；/root/.bash_history 可读，mtime=2026-12-13 11:29:41 +0800。服务器无 rg，使用 awk 筛选最近 300 行，仅匹配本次 Namespace／目录或两个已知 Pod IP，结果为空。没有输出其他无关历史，没有修改 history、Shell 配置或用户活动终端，也没有尝试读取其他进程内存。
+- 证据限制：新的独立 SSH 会话不能直接读取用户活动 Shell 尚未落盘的内存历史；本次空匹配只能说明这段已保存历史中未见匹配项，不能证明用户没有执行，也不能据此对完整操作过程作具体评价。不凭文件 mtime 推算学习时长。后续在可见时结合相关历史、对象和输出复核；历史本身不记录 HTTP 响应、退出码或是否独立完成。
+- curl 答疑：在本次 IPv4、HTTP、80 端口、根路径的前提下，省略协议的 curl Pod_IP 是合法常见的快速查看方式，curl 会使用 HTTP，HTTP 默认端口 80、路径 /。正式记录可显式写出 URL 的 http:// 与根路径以提升清晰度，80 是默认端口，不必为了规范强制补写。
+- 验收完整性：裸 curl 主要展示响应体，不直接展示 HTTP 状态；默认 HTTP 4xx／5xx 也不一定使 curl 返回非零。因此“页面有输出”或“退出状态为 0”不能单独证明 HTTP 200。正式验收应同时保留状态码和预期内容，重复／脚本探测可增加连接与总耗时限制、合适的 HTTP 失败判定。不将这些增强选项当成手工临时访问的强制规范，不批评正常简写。
+- 范围边界：用当前 Pod IP 逐个验证副本符合 RB0，但只证明相应 Pod 的响应；Pod 更换后需核对新 IP，也不能凭此认定 Service 入口链路已验收。未布置额外 Service 考核。
+- 本轮只评述用户描述的 curl 形式，未声称已从 history 看到实际 curl 行；不主动提供下一道实操的现成命令。可给访问 URL 的说明，具体实验命令仍由用户组织。上一轮助手实测的两个 HTTP 200／v1 仍有效，RB0 通过结论不撤回，RB1／RB2 尚未执行。
+- 官方依据：[curl 手册](https://curl.se/docs/manpage.html) 的无协议 URL、HTTP 错误处理说明；[GNU Bash 手册](https://www.gnu.org/software/bash/manual/bash.pdf) 的历史持久化说明。实际学习时长未知，本地保存，不创建正式记录或新增等级，也不因本次答疑提交／派单。
+
+### 4.87 2026-12-13：询问及时共享历史的方法，提供当前终端自动追加方案
+
+- 用户引用 4.86 中“新命令可能尚在当前终端内存、SSH 不共享该历史”的说明，询问能否方便助手及时看到操作内容。回答对应批注 id=22145645-2414-4f60-aedd-313fee606a64。
+- 已只读核对 master：Bash 4.2.46；/root/.bashrc 读取 /etc/bashrc，/root/.bash_profile 读取 ~/.bashrc；/etc/bashrc 的交互分支已开启 histappend，初始化时执行一次 history -a，PROMPT_COMMAND 按终端类型负责标题／提示符逻辑。/etc/profile 设 HISTSIZE=1000、HISTCONTROL=ignoredups 或 ignoreboth。没有修改这些文件；配置文件检查不等于读取了用户活动终端当前的所有变量。
+- 推荐先在用户正在操作的 master 终端临时启用：开启 histappend，保留原 PROMPT_COMMAND 并以换行分隔追加 history -a，再主动 history -a 一次追加已有新记录。使用 Bash 4.2 支持的字符串形式，不用新版数组型提示符钩子，不直接覆盖已有提示符设置。
+- 提供的当前终端设置为以下三行（是历史可见性设置，不是 RB1／RB2 的操作解答；助手未在用户活动 Shell 代执行）：
+
+```bash
+shopt -s histappend
+PROMPT_COMMAND="${PROMPT_COMMAND-}"$'\n''history -a'
+history -a
+```
+
+- 预期效果：用户在该 Shell 回到下一个主提示符时，新增且未被历史过滤的命令追加到历史文件（默认 /root/.bash_history）；用户请助手检查时，独立 SSH 可只读查看相关片段，无需每次退出 SSH。长命令尚未返回提示符时不是逐键实时记录；历史仍不包含输出、完整退出状态或 vim 内编辑内容，验收继续结合日志、源文件和实际对象。
+- 生效范围明确为当前 Shell；其他已打开终端不自动继承，重连后也不自动保留。本轮没有修改 ~/.bashrc 或安装守护／监控任务，没有声称实时主动监视。长期持久化可另按用户需要处理，尚未实施或认定完成。
+- 验证待证：用户在当前终端设置后再执行本实验相关操作，届时可检查历史文件中是否出现该片段。当前不声称共享已启用、旧操作已可见或已复核具体命令；history 未记录的命令也不能判为没执行。
+- 依据：[GNU Bash 手册](https://www.gnu.org/software/bash/manual/bash.pdf) 的 PROMPT_COMMAND、histappend 和 history -a 说明，并核对 master 本机 help history。RB0 通过保持，RB1／RB2 尚未开始，观看 P33、S1 暂缓；实际时长未知，本地暂存，不触发提交／派单。
+
+### 4.88 2026-12-13：历史已可读，获授权永久配置 master/root 自动保存
+
+- 用户明确要求检查当前是否可读其命令，并代为永久配置 master 的 history 自动保存，重连后生效、保留原提示符。本轮授权限 master/root 的历史设置，不扩为代操作 RB1／RB2 或修改其他节点。
+- 当前可读证据：/root/.bash_history 的 mtime=2026-12-13 16:15:01 +0800；本轮相关筛选可见 Namespace 创建、实验目录操作、Pod／Deployment 查询、curl 10.244.2.12 和上一轮临时自动保存三行设置。历史现已可读，不再是 4.86 的空匹配；历史没有输出／退出码，不推定每条成功或用户已亲自验收两个 Pod。
+- 相关片段也有相似实验目录的 rm／rm -rf，缺少当时工作目录及输出，本轮不臆测其绝对目标、是否成功或造成损害，不据此判操作事故。后续可在确认上下文后复盘空目录清理习惯。
+- 变更基线：/root/.bashrc 原 338 字节、root:root／0644，SHA-256=4fb1e69f2cb4463e8a1f86bfe583c014fe5cf67d3bc94451b01ab449caa508a4；含既有别名、系统 bashrc、Maven PATH 与命令补全。/root/.bash_profile 已读取 ~/.bashrc；系统 histappend 和终端类型对应的 PROMPT_COMMAND 原样保留。
+- 实际备份：/root/.bashrc.before-history-autosave-20261213.LsStEv，保留原权限及内容。再次核对原文件哈希后，用无插件、无交换文件、不写 viminfo 的 vim Ex 模式只在末尾追加以下配置，临时片段已删除：
+
+```bash
+# BEGIN k8s-lab history autosave
+# Append new interactive commands before each prompt; keep existing prompt hooks.
+if [[ $- == *i* ]]; then
+    shopt -s histappend
+    case $'\n'"${PROMPT_COMMAND-}"$'\n' in
+        *$'\n''history -a'$'\n'*) ;;
+        *) PROMPT_COMMAND="${PROMPT_COMMAND-}"$'\n''history -a' ;;
+    esac
+fi
+# END k8s-lab history autosave
+```
+
+- 配置只在交互式 Bash 启用追加，在原 PROMPT_COMMAND 后追加独立 history -a 行，已有该行则不重复添加；不改 PS1、不清空或覆盖历史，不改原 HISTSIZE／HISTCONTROL，不强行把其他会话历史读入当前内存。
+- 修改后 .bashrc 为 693 字节、root:root／0644，SHA-256=107423ea061094e2846cd6bff963b4f079e3a50341ddcefb5d0f3c6e53b73c8e；原内容逐字节保留为前缀。.bash_profile 哈希仍为 173704a195292bed3d32ebaff5ace8810f7d02e986c43c0cb514d173dc4b2d5c；系统 /etc/bashrc、/etc/profile 未修改。
+- 实际验证均通过：bash -n；原内容与标记唯一性；独立交互 Shell 中保留原 PROMPT_COMMAND／PS1，保留自定义带注释钩子，重复加载不重复追加；新建带 PTY 的交互登录 Bash，走现有登录加载链路，执行独特测试命令后，在该 Shell 尚未退出时从历史文件读到该命令。
+- 验证隔离：提示符检查使用 HISTFILE=/dev/null，登录测试使用独立临时 HISTFILE；测试命令未混入真实历史，测试 Shell 已退出，临时历史已删除。验证的是新交互登录 Shell，不冒称用户已手动断开重连实测。
+- 生效范围：master 的 root 用户新建／重连的交互 Bash。永久配置不远程改写其他运行中 Shell 的变量；用户此前临时设置仍可用于当前会话。后续在用户要求检查时读取本实验相关历史，不是常驻监视，不记录输出、退出码或 vim 编辑内容，也不绕过原历史过滤。
+- 回退：可用 vim 删除 BEGIN／END k8s-lab history autosave 追加段，保留其他后续修改；确认此后无新变更时也可恢复所列备份。文件恢复影响后续加载，新开会话恢复旧设置；本轮未回退。
+- 这是助手获授权完成的环境配置，不计用户独立 K8s 实操或学习时长；未改工作负载。RB0 保持通过，RB1／RB2 未开始，P33／S1 状态不变。主题仍在进行，本轮仅本地保存、不 checkpoint／派单；时长未知，不生成正式记录。原理参考 GNU Bash 官方手册的启动文件、PROMPT_COMMAND 和 history -a，并以实际 Bash 4.2 验证。
+
+### 4.89 2026-12-13：布置 RB1 错误配置更新后的回滚，待用户实操
+
+- 用户明确要求继续布置 RB1，只给必要参数和验收标准，命令自己组织，完成后再结合 history 与集群状态检查。遵守新版 AGENTS.md；本轮不连集群、不读取其未完成操作、不注入故障或代回滚。所述健康状态仅引用 4.85 验收快照，用户需操作前核对。
+- 完整题设：master 操作，Kubernetes v1.22.2；Namespace=k8s-lab-rollback-20261213，Deployment=web，容器=nginx，标签 app=rollback-web，replicas=2；RollingUpdate maxSurge=1／maxUnavailable=0，HTTP 80 根路径。上次健康 APP_VERSION=v1、实际修订 1，两个 Pod 页面正确。已有脚本在变量为 bad 时输出 Invalid APP_VERSION=bad 到 stderr 并 exit 1；镜像、脚本、探针、策略和副本数保持题设配置。
+- RB1a 发布错误配置：先核实健康基线并记录 Deployment UID 与 v1 实际修订，再仅将容器 APP_VERSION 从 v1 改为 bad 并发布一次配置变更。不要求具体命令或提供 YAML；若现状与基线不符先反馈。记录失败版本的实际修订号。
+- RB1b 先取证：保存发布状态、新旧 RS／Pod、故障容器退出原因和退出码、相关日志；明确故障日志应匹配 Invalid APP_VERSION=bad、退出码 1。发布等待上限 60 秒，预期不能完成，不将客户端超时当成已取消更新或自动回滚。记录旧 v1 Pod 是否仍能提供页面；不要求某个瞬态 STATUS 字符串必须一直显示 CrashLoopBackOff，也不能只凭 Deployment READY=2/2 判更新完成。
+- 故障期证据需在回滚前保留：history 记录命令但不记录输出，回滚后故障 Pod 可能已消失，助手不能仅凭最终健康状态补造故障链。该要求用于后续真实复核，不是让用户重复抄写全部正常输出。
+- RB1c 通过版本回滚机制恢复上一个健康修订，本题不指定目标修订号，为 RB2 指定修订练习留出区别。保留同一 Deployment UID 和历史；恢复动作不能仅以手改变量或删除重建替代。
+- 最终验收：Pod 模板 APP_VERSION=v1；发布完成，Deployment READY=2/2、UP-TO-DATE=2、AVAILABLE=2；健康 RS 目标 2、失败 RS 目标 0，最终两个运行 Pod 均 Running／1/1；从 master 分别访问当前两 Pod 的 HTTP 80 根路径，均 200 且 demo version=v1；记录回滚后的实际当前修订，不预填或要求仍为 1，也不要求 Pod 必须重建。
+- 源清单一致性：若修改 /root/k8s-labs/rollback-20261213/web-deployment.yaml 制造故障，结束时把文件期望版本同步回 v1，并核对其与恢复后模板的关键配置，避免后续再次发布 bad；不以重新发布文件代替本题回滚，不要求无意义重复发布。保留实验资源，RB2 仍需使用。
+- 消息末附 RB1a／b／c 空白回填模板，覆盖基线 UID／健康修订、错误修订、故障期证据和仍可服务情况、恢复状态／当前修订／两页面／源文件状态。用户可说明“已完成，请检查”，但关键故障输出仍需保留；完成后助手按授权只读结合相关 history 和实时状态复核。
+- 来源：已核对官方 release-1.22 Deployment 文档的模板变更、RollingUpdate 和回滚机制。当前仅布置实操，尚无本轮执行或成功证据，不赋等级，不据已教过命令记为首次无提示独立表现。观看 P33、S1 暂缓，时长未知，本轮仅本地暂存，不 checkpoint／派单。
+
+### 4.90 2026-12-13：解释 CHANGE-CAUSE 与发布规范，RB1 可选说明
+
+- 用户询问“规范的操作里面是否需要写 CHANGE-CAUSE”。本轮为 RB1 进行前的直接答疑，不自动加考或改变原有实操完成度；未连接或修改集群。
+- 已核对 Kubernetes 官方 release-1.22 Deployment 文档和现行官方发布教程：CHANGE-CAUSE 是历史列表的变更说明，来自 Deployment 的 kubernetes.io/change-cause 注解，不是必填字段；显示 <none> 不代表没有历史，也不阻止滚动更新或回滚。
+- 工作建议与平台要求分开：发布时建议记录改了什么、为什么，以及适用的工单／Git 提交或发布标识；是否强制取决于团队规范／流水线约束。该可修改说明只作辅助线索，不替代具体模板检查或可靠的发布记录。
+- 位置与操作边界：使用 Deployment 顶层 metadata.annotations 中的 kubernetes.io/change-cause；若通过源清单发布，建议与模板变更在同一次提交中一并记录。不为了补说明去修改 spec.template.metadata.annotations；后者属于 Pod 模板变化，会触发额外发布／修订，影响本题对回滚历史的观察。
+- RB1 补充明确为可选：允许在顶层新增变更说明，例如“RB1 模拟错误配置：APP_VERSION 从 v1 改为 bad”；不是新增必做项，不因现有 <none> 要求重建或重做基线。其余故障注入、先取证和版本回滚验收要求保持，不把说明文字当成成功证据。没有提供命令／脚本。
+- 来源：[v1.22 Deployment 文档](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)、[官方更新教程](https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/)。知识点状态：已解释、未单独验证用户理解；RB1 仍无完成报告，P33／S1 不变、时长未知，本地保存，不 checkpoint／派单。
+
+### 4.91 2026-12-13：RB1 错误版本已发布，回滚前故障现场核对通过
+
+- 用户报告已 apply 新 Deployment，要求检查是否满足回滚前要求。助手仅通过 master/vm01 只读查看指定 Namespace 的 Deployment／RS／Pod JSON、源清单、history、发布状态、故障日志／事件及两个旧 Pod 页面；未修改对象或代回滚。
+- 范围与身份：k8s-lab-rollback-20261213/web，Deployment UID 仍为 3bf139a5-b425-4455-9850-246f0357a889，与 RB0 相同；generation=observedGeneration=2，当前实际修订 2，replicas=2。源文件 /root/k8s-labs/rollback-20261213/web-deployment.yaml 中 APP_VERSION=bad，与当前模板一致。
+- 变更核查：比较健康 RS 与失败 RS 的 Pod 模板并排除控制器生成的 pod-template-hash，唯一差异为 spec.containers.0.env.0.value 从 v1 改为 bad；镜像、脚本、readiness、资源、更新策略等保持。顶层 CHANGE-CAUSE 尚为空，history 显示 1／2 均 <none>；4.90 已明确可选，不据此判失败或要求补发。
+- 健康 RS：web-74b5c8759b，UID=bed75f20-af4e-48b5-9877-244a8ccb722e，修订 1、APP_VERSION=v1、目标／当前／Ready=2。旧 Pod web-74b5c8759b-224g8（10.244.2.12）及 web-74b5c8759b-z66zc（10.244.2.11）UID 均与 RB0 相同，Running／1/1、重启 0，位于 node2。
+- 失败 RS：web-5fcdb4bcbb，UID=8792a7c0-3134-4a5b-b202-6f0e674daea2，修订 2、APP_VERSION=bad，目标／当前=1、Ready=0。故障 Pod web-5fcdb4bcbb-cwtp5，UID=a4b7a8cb-2a28-4665-9f11-d9d847dfd6d7，10.244.2.13，node2；API phase=Running，但容器 waiting.reason=CrashLoopBackOff、Ready=False，快照 restartCount=6。不能把 Pod phase Running 当作容器可服务。
+- 故障容器 lastState.terminated.reason=Error、exitCode=1。上一次实例日志原文：
+
+```text
+2026-12-13T16:48:24.599034242+08:00 Invalid APP_VERSION=bad
+```
+
+- 事件包含镜像已在节点、Created／Started 和 Warning BackOff，没有把本例误归类为拉镜像失败；脚本的 bad 分支实际触发，符合题设故障机制。
+- 发布未完成：Deployment 状态 actual replicas=3、updatedReplicas=1、readyReplicas=2、availableReplicas=2、unavailableReplicas=1；当时 Progressing=True／ReplicaSetUpdated，仅表示进行中，不是发布完成。助手设置 5 秒的只读 rollout status 等待，输出 1 out of 2 new replicas have been updated，随后 timeout、exit 1；这是助手检查的 5 秒等待，不冒称用户执行过题设 60 秒等待，也不是自动取消或回滚。
+- 旧副本业务检查：master 分别 HTTP GET 10.244.2.12／10.244.2.11，两者均 exit 0、HTTP 200、demo version=v1。maxUnavailable=0、maxSurge=1 下观察到两个旧健康副本加一个新故障副本；因此 Deployment READY=2/2 仍不足以证明本次新模板更新完成。
+- 用户可见命令链：编辑清单，发布前查看 history，apply，发布后查看 history，查询 Pod／Deployment／RS，并 describe 该 Namespace 的 Pod。Namespace 指定正确，多资源查询有效；describe 未限定对象名会查看该 Namespace 的全部 Pod，合法但定位单个故障时可更聚焦。相对路径 apply 也合法，本次源文件与实际变更吻合，不把简写或相对路径自动判不规范。
+- 帮助与证据边界：本轮相关历史暂未见新 Namespace 的 logs 或限时 rollout status；仅旧已删除实验有 status 历史，不能混用。不能据历史缺失断言未做，但用户独立取得这些证据尚无完整证明。故障日志／退出码／发布等待及双旧副本 HTTP 由助手补查，已在本节保存，不能记为用户独立完成全套取证。
+- 结论：当前集群故障现场符合 RB1 回滚前场景，变更发布结果可核验；完整 RB1 尚未通过，等待用户执行 RB1c。健康可恢复模板为前一修订 1；后续仍由用户使用版本回滚，不指定编号，保留 UID／历史；恢复后验收两副本、失败 RS 缩至 0、两个页面及实际新修订。源清单目前 bad，结束时须同步回 v1，不能用重新发布清单代替回滚。
+- 本轮仅状态复核与反馈，不追加概念考核或提前提供回滚命令。RB2 后续开展，P33／S1 状态不变，实际学习时长未知；本地暂存、不 checkpoint／派单，不因预检通过判主题收尾。
+
+### 4.92 2026-12-13：解释新 Pod CrashLoopBackOff 是 RB1 预期故障
+
+- 用户贴出 web-5fcdb4bcbb-cwtp5 为 0/1、CrashLoopBackOff、重启 7 的列表，询问 apply 后是否出现未正常运行的 Pod，要求查看。助手只读复查对象状态、故障 Pod JSON 和上次实例日志，没有改配置、删 Pod 或回滚。
+- 实际复查：故障 Pod 仍 APP_VERSION=bad，容器 waiting.reason=CrashLoopBackOff、ready=false、restartCount=7；上次退出 Error／exitCode=1，日志为 2026-12-13T16:53:33.593586763+08:00 Invalid APP_VERSION=bad。没有发现新的不同故障机制。
+- 当时 Deployment READY=2/2、UP-TO-DATE=1、AVAILABLE=2；失败 RS web-5fcdb4bcbb 目标／当前 1、Ready 0；健康 RS web-74b5c8759b 目标／当前／Ready 2，原两个 Pod 仍 Running／1/1、重启 0。本轮没有重复 HTTP 检查；上一轮两旧 Pod 的 HTTP 200／v1 证据见 4.91，不冒称本轮再次访问。
+- 解释：用户观察到新版本未就绪是正确的；这是 RB1 有意发布 APP_VERSION=bad 的预期效果，不据此判 apply 命令写错。apply 更新原 Deployment 的期望模板，控制器据新模板创建 RS／Pod；配置提交成功不等于新容器能正常启动或滚动发布完成。
+- 故障链：bad 环境变量触发已有启动脚本的错误分支，打印日志后主动 exit 1；在 Deployment Pod 的 Always 重启策略下由 kubelet 重启容器，连续失败进入退避。CrashLoopBackOff 描述重启等待状态，不把本例说成容器从未创建或镜像拉取失败。
+- 两旧健康副本与一个新失败副本并存符合 maxSurge=1／maxUnavailable=0；更新未完成时旧副本仍保留。这不是要求用户修复实验脚本的新问题，下一步仍为原定 RB1c 版本回滚，助手不代执行或主动给命令。
+- 仅答疑与现场复查，尚无用户独立复述或回滚结果；保留历史已答对的重启／退避证据，不因提问推定遗忘、降级或重开测试。观看 P33，S1 暂缓，实际学习时长未知，本地暂存、不提交／派单。
+
+### 4.93 2026-12-13：用户已回滚成功，源清单待同步；补充更新故障排查流程
+
+- 用户要求检查当前回滚操作和状态是否正确，并询问以后更新 Deployment 后 Pod 运行异常如何排查。助手只读查看 live Deployment／RS／Pod、history、源文件、发布状态与两个当前页面，未代回滚、编辑源文件或变更资源。
+- 用户可见命令链：故障期查看发布状态、对象和历史；使用 rollout undo 并显式 --to-revision=1；随后 rollout status 带 --timeout=30s，并查询 Pod／RS／Deployment。Namespace 指定正确，回滚目标为已核对的健康模板，操作有效；该记录可与实时恢复结果互证，不仅凭 history 判成功。
+- 题设覆盖如实区分：4.89 的 RB1c 原要求默认回到上一修订而不指定编号，实际使用的是指定修订回滚。这个写法本身正确，不判命令不规范，但默认分支尚未覆盖；可留后续新场景练习，不为形式要求立刻对当前健康对象再执行回滚。当前上一修订 2 是 bad，不能把第二次默认回滚当成无害的重复验收；RB2 的多次更新／目标选择场景也不因这一条命令就算全部完成。
+- 集群结果通过：Namespace=k8s-lab-rollback-20261213，Deployment=web，UID 仍 3bf139a5-b425-4455-9850-246f0357a889；generation=observedGeneration=3、当前 revision=3、模板 APP_VERSION=v1。replicas／updatedReplicas／readyReplicas／availableReplicas 均 2；Progressing=True／NewReplicaSetAvailable，rollout status 成功。
+- RS：健康 web-74b5c8759b 的 UID 不变、被复用并标为修订 3，目标／当前／Ready=2；失败 web-5fcdb4bcbb 保留修订 2，目标／当前=0，故障 Pod 已不存在。history 当前显示 2／3、CHANGE-CAUSE 均 <none>。应用恢复 v1 不等于当前修订号回 1，旧 RS 被复用时历史编号更新属本例实际行为，不能据此判回滚失败。
+- 当前两 Pod 仍为 web-74b5c8759b-224g8（10.244.2.12）和 web-74b5c8759b-z66zc（10.244.2.11），UID／容器实例未变、Running／1/1、重启 0。原健康 Pod 无需为这次恢复强制重建。master 分别 GET 两地址，均 HTTP 200、demo version=v1，发布与业务结果一致。
+- 未完成收尾：/root/k8s-labs/rollback-20261213/web-deployment.yaml 仍 APP_VERSION=bad。用户需以 vim 将文件中的期望变量值同步回 v1 并保存；无需为了同步文件再发布一次模板变更。再次原样 apply 当前坏源文件会把 bad 重新部署，故不能记为完整收尾。助手仅指出，不代改；RB1 尚有此待办，整个回滚巩固主题未收尾，不触发同步。
+- 排查流程补充（仅讲解，未新增考核）：先确认 Namespace、Deployment、新旧 RS 及实际业务影响；按异常出现阶段定位；再交叉看 Events、容器 State／Last State／Reason／退出码、当前与上次实例日志；对比新旧实际模板的镜像、command／args、env、配置／卷、探针与资源；依据证据修复或在确认旧模板可用时回滚，最后同时验收发布状态、Pod 就绪、HTTP 状态／业务内容和源清单一致。
+- 分类要点：Pending 先分是否已调度，未调度看 FailedScheduling、资源／约束／存储绑定；ImagePullBackOff 看镜像地址与版本、鉴权和仓库连通；ContainerCreating／CreateContainerConfigError 从事件查配置引用、卷挂载、容器网络等；CrashLoopBackOff 看容器为何反复退出或被终止，优先上一次实例日志；OOMKilled 时查内存使用与限制；容器持续运行但不 Ready 看 startup／readiness、真实监听与依赖。状态只是入口，不能仅凭名称认定单一根因。
+- 本例复盘链：更新只把 APP_VERSION=v1 改为 bad → 新容器日志 Invalid APP_VERSION=bad／exit 1 → kubelet 按策略重启并退避 → 旧健康双副本保留 → 用户回滚恢复模板。业务受影响时先保留最少关键证据并优先恢复；节点／存储／网络故障不保证回滚应用模板即可解决。清理或回滚前保留关键故障证据，不能只留最终健康截图。
+- 命令偏好继续：本轮只点评用户已执行参数和给排查思路，不主动贴排查命令清单／脚本，不引入新版 kubectl debug 等 v1.22 差异功能。对 logs、Events、退出原因的完整独立操作仍无充分用户证据，前轮助手补查历史保留；本轮回滚动作与状态有实际证据，但不据一次操作赋独立等级。
+- 官方依据：[v1.22 Deployment](https://raw.githubusercontent.com/kubernetes/website/release-1.22/content/en/docs/concepts/workloads/controllers/deployment.md)、[Debug Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/)、[Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)，仅采用适用于实际 v1.22 的基础状态／事件／日志方法。实际学习时长未知，P33／S1 不变，RB2 后续；本地保存、不提交／派单、不创建正式学习记录。
+
+### 4.94 2026-12-13：RB1 源文件同步验收通过，布置 RB2 多版本指定回滚
+
+- 用户报告已将 web-deployment.yaml 的 APP_VERSION 改回 v1 并保存，要求检查后继续布置 RB2，仅给必要参数和验收标准、命令自己组织。助手仅只读检查源文件、对象、历史、发布和两个页面，未代改源文件或发布版本。
+- 源文件 /root/k8s-labs/rollback-20261213/web-deployment.yaml 实际已保存 APP_VERSION=v1，启动脚本、镜像、策略、readiness、资源等题设配置保留；与线上模板的环境变量一致。此前 4.93 的源文件 bad 待办已解决，不能下次仍要求重复修正。
+- 当前基线实测：k8s-lab-rollback-20261213/web，UID=3bf139a5-b425-4455-9850-246f0357a889，实际修订仍 3、模板 v1；Deployment replicas／updated／ready／available 均 2，rollout status 成功；history 现有 bad 修订 2、健康 v1 修订 3。坏 RS web-5fcdb4bcbb=0，健康 RS web-74b5c8759b=2。
+- 两个当前 Pod web-74b5c8759b-224g8（10.244.2.12）及 web-74b5c8759b-z66zc（10.244.2.11）均 Running／1/1、重启 0；master 再次分别访问，均 HTTP 200、demo version=v1。本次不只是沿用旧页面快照。
+- RB1 分阶段结论：错误配置发布、实际指定修订回滚及源文件同步的结果已核验，故障期部分证据由助手补查；原定不指定编号的默认回滚分支未覆盖，保留帮助和题设差异，不把有效的指定回滚判错，也不要求立刻对当前健康对象再次回滚。整体巩固实验仍在进行，尚未主题收尾，不触发 checkpoint／派单。
+- RB2 场景：当前健康 v1，依次发布 v2、v3，二者都应健康；业务随后要求从 v3 精确恢复 v1。练习目标是从历史模板确认目标，使用指定修订回滚到所需版本，而不是仅恢复上一个 v2。RB1 用过指定参数不等于此多版本场景已完成。
+- 必要参数：master 操作、Kubernetes v1.22.2；Namespace=k8s-lab-rollback-20261213，Deployment=web，容器=nginx、标签 app=rollback-web、replicas=2；RollingUpdate maxSurge=1／maxUnavailable=0；HTTP 80 根路径；镜像及其他模板配置保留，只依次改变 APP_VERSION=v2、v3；CHANGE-CAUSE 继续可选，仅顶层说明。本轮 v1／v2／v3 是环境变量控制的页面版本，不是 Nginx 镜像版本升级。
+- RB2a：操作前记录当前 UID 与 v1 的实际修订映射（此时实测为 3）。先发布 v2，等待完成并验证两个页面 v2，保存实际修订与阶段证据后再发布 v3；v3 同样完成双副本／双页面验证。各次等待上限 120 秒，有失败则保留输出先反馈，不跨过未完成阶段连续发布。
+- 阶段共同标准：Deployment READY=2/2、UP-TO-DATE=2、AVAILABLE=2，两个当前 Pod 均 Running／1/1；master 分别访问各自当前 IP 的 HTTP 80 根路径，状态均 200，内容分别符合该阶段 demo version=v2／v3。保存各阶段实际修订和业务结果，history 不含这些输出。
+- RB2b：处于健康 v3 后，根据保留的修订详情核对 v1 模板的 APP_VERSION 等关键配置，选择实际目标修订并执行指定修订回滚，保留 Deployment UID 与历史。恢复不能用重建对象或直接改变量重新发布代替；不预填后续 v2／v3 或回滚后的修订号，不硬编码套用最早 revision 1。
+- RB2c：回滚发布完成、模板恢复 v1、Deployment 三项副本指标均 2、两 Pod Running／1/1、两个页面均 HTTP 200／demo version=v1；当前健康 v1 RS 目标 2，其余旧 RS 目标 0；记录回滚后的实际修订。用 vim 同步源清单的期望环境变量为 v1 并保存，保持文件和线上目标一致，不要求无意义重复发布；保留资源待后续验收／清理安排。
+- 回填模板按 RB2a／b／c 留空，覆盖 UID、各版本修订／阶段证据或保存路径、选定的 v1 修订与依据、恢复实际修订／发布／页面／源文件状态。完成后由助手结合实验相关 history、阶段证据和实时状态复核；不主动给命令、YAML 或脚本，本轮未执行 RB2。
+- 官方依据：已核对 release-1.22 Deployment 文档的模板修订、滚动更新及指定回滚。当前仅完成源文件收尾验收和布置新场景，RB2 全部待证，不新增技能等级。观看 P33、S1 暂缓，实际学习时长未知，继续本地草稿、不生成正式记录。
+
+### 4.95 2026-12-13：RB2 实际已回滚至 v1／修订 6，分阶段证据区分保存
+
+- 用户报告已依次发布 v2／v3，要求结合 history 与集群状态检查，确认后再指定回滚。助手只读实查发现其已先完成指定修订回滚，并在 commentary 及时说明实际状态；没有把状态恢复到 v3 以重做题目，也不要求再回滚。
+- 实际 history 顺序：记录 UID／基线修订；编辑并 apply v2，限时 120 秒等待、查询对象、分别访问 10.244.1.13／10.244.1.14 并查看响应头；编辑并 apply v3，同样限时等待、对象查询，访问 10.244.1.15／10.244.1.16；查看 UID／当前修订与 history，使用 --to-revision=3 指定回滚；查看新修订、对象和两个恢复后页面，最后编辑清单。没有将历史中早期的 kubectl kubectl 重复输入当作成功命令，后续紧跟已修正的 UID 查询。
+- 实际修订映射：坏版本 bad=2；v2=4，对应 RS web-f977fd557、UID=4223dca8-fe79-410d-a3e6-cb102dc573be；v3=5，对应 RS web-6fb6955cfd、UID=294513b9-15bb-44b0-91cb-61e17c6fc3db；健康 v1 的原 RS web-74b5c8759b（UID=bed75f20-af4e-48b5-9877-244a8ccb722e）被复用，原修订 3 现标为 6。history 当前显示 2／4／5／6，不应继续硬用已更新的修订 3 再回滚。
+- 比较 RS 模板并剔除控制器 pod-template-hash 后，v1→v2、v2→v3 均仅 APP_VERSION 值变化，其他镜像／脚本／readiness／资源保持。新版本记录存在、更新顺序和指定目标可核对；不是误回到上一个 v2。
+- 当前 Deployment web UID 仍 3bf139a5-b425-4455-9850-246f0357a889，generation=observedGeneration=6，revision=6、模板 APP_VERSION=v1，replicas／updated／ready／available 均 2，rollout status 成功，Progressing=True／NewReplicaSetAvailable。健康 RS 目标／当前／Ready=2，bad／v2／v3 三个旧 RS 目标／当前均 0。
+- 当前两个 Pod 已是 web-74b5c8759b-2dhqx（10.244.2.15，UID=b1657c05-1a5f-4206-a1ce-d21d21136d0f）、web-74b5c8759b-sr9ld（10.244.2.14，UID=77b6d7d0-76a6-4c28-a779-f7200fe4d38f），均 node2、Running／1/1、重启 0；不能继续沿用上一轮 10.244.2.11／12 的 Pod 快照。助手分别 GET 两当前地址，均 HTTP 200、demo version=v1。
+- 源文件 /root/k8s-labs/rollback-20261213/web-deployment.yaml 已保存为 APP_VERSION=v1，其他配置符合题设；本次实验目录当时仅列到该清单，没有已告知的阶段输出文件。源文件与最终线上目标一致，不再列作 bad 待办。
+- 阶段证据边界：原 v2／v3 Pod 已删除，history 只有命令而无响应；旧 RS 的模板和现状不能独立证明各阶段两个页面的历史响应。助手通过异步问题询问两个阶段是否均 HTTP 200 且为对应版本；用户回复“是的，能看到”，随后追问能否看到命令返回。按用户对阶段结果的确认保存，不补造具体响应行／截图，不称为助手对过去页面的实测，也不要求为补录立即重做。
+- 复核结论：指定回滚操作、修订目标和当前最终状态及源清单均符合 RB2；v2／v3 阶段完成情况结合实际模板／操作链和用户确认记录。未据一次实验赋独立技能等级；RB1 默认回滚分支尚未覆盖的历史保留，排查取证中助手补查的帮助边界保留。
+- 原检查回合因用户转问终端返回结果而中断，未在中断后声称后台继续；本节在恢复后实际保存。资源仍保留，整体实验尚有后续清理安排，不自动追加考试或代清理，不据资料整理耗时计学习时长，P33／S1 不变。
+
+### 4.96 2026-12-13：询问能否读取命令返回，提供按需 script 终端录制方案
+
+- 用户在阶段证据问题后询问：“你这边有办法能看到我输完命令以后的返回结果吗”。这是终端输出可见性的方法咨询，不视为已授权全局永久录屏、接管其终端或自动启动守护程序。
+- 已只读核对 master：script 来自 util-linux 2.23.2，本机帮助支持 -a（追加）、-f（每次写入后刷新）、-q（静默），可用旧版兼容方式保存终端屏幕输出。不使用新版 --log-in／--log-io 等选项，尤其不额外启用原始输入记录。
+- 推荐由用户在自己正在操作的 master 终端启动：
+
+```bash
+script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
+```
+
+- 作用与边界：在该录制子 Shell 中继续实验，终端回显的命令和屏幕返回（含标准输出／错误）及时追加到该 master 本地文件；助手在用户要求检查时可只读查看相关片段。历史与屏幕日志相互补充，screen log 不是每条命令退出码的完整审计，不等于助手常驻自动观看。
+- 必须在用户现有实验终端启动才能记录其后续操作；助手在独立 SSH 执行 script 只会录到助手自己的新会话，不能借此补录用户其他终端。用户执行 exit 可结束录制子 Shell、回到原 Shell；退出／重连后不自动录制。本轮没有实际启动录制、创建 terminal.log 或改 .bashrc／提示符，启用与日志可读性仍待用户反馈或后续验证。
+- 只能记录启用后的输出，无法补回此前未保存的 v2／v3 原始响应；全屏编辑器可能带终端控制符，清单内容仍以源文件读取为准。建议仅录实验会话，屏幕显示的 Token／密码等也可能进入日志，避免把此类内容输出到录制会话；录制文件不写入项目 Git 仓库。
+- 来源：[script 手册](https://man7.org/linux/man-pages/man1/script.1.html)，并以本机旧版本 --help 核对。该示例是用户主动询问的会话记录方法，不是提前泄露下一实操题的命令；K8s 实操仍只给必要参数与验收标准。
+- 状态：方法已解释、未启用／未验证实际用户会话录制。RB2 结果与证据边界见 4.95，资源保留；实际学习时长未知，本轮只保存本地文件，不 checkpoint／派单、不生成正式记录。
+
+### 4.97 2026-12-13：用户提出实验输出长期集中保存，说明持久化与录制的区别
+
+- 用户批注上一条 script 录制到单次实验目录的命令（id=beaa765b-3097-496b-857a-283081f37f49），询问为何不放持久化位置，并指出后续实验仍希望助手看输出。回答该批注，保存长期留存需求至 PROFILE；用户当前为方案讨论，不擅自解释为已授权全局永久录制所有登录。
+- 说明原 /root/k8s-labs/rollback-20261213/terminal.log 本身是 master 磁盘文件，关闭终端不会自动删除，删除 Kubernetes Namespace／Pod 也不直接删除该主机文件。应改进的是与单次实验目录解耦及启动录制的便利性，不能把手动启动录制等同日志不持久化。
+- 本轮只读实际检查：/root/k8s-learning-logs 尚未创建，原 /root/k8s-labs/rollback-20261213/terminal.log 也未创建；.bashrc 仍仅有既有 history autosave 配置，没有 script 自动启动。未读无关日志，未创建目录、迁移文件、修改 Shell 配置或启动录制。
+- 建议的长期结构：独立固定目录 /root/k8s-learning-logs/terminal/，按日期分目录、每个录制会话独立文件，例如 2026-12-13/session-001.log；避免多会话混写一个大文件，并与实验清理分离。该目录仍是虚拟机本地磁盘；若要覆盖虚拟机回退／损坏风险，需要另行备份，不把本地持久保存冒称异机备份。
+- 使用方案建议：为实验提供固定的短入口，每次开始实验时启动一次录制，后续操作与返回自动写入该会话文件、及时刷新；保留原提示符与已配置的 history 功能。只录用户主动启动的实验会话，检查时按授权只读相关日志并结合实际状态；不推荐在意见咨询时直接接管或默认录制全部运维登录。
+- 记录边界：普通命令回显及屏幕输出可留存，不能补回启用前的返回，也不是每条命令退出码的完整审计。原始日志留 master 且限制访问、不上传 Git；长期可迁移的复盘结论／必要脱敏证据写项目学习文档。不得把日志路径示例当作已存在文件。
+- 状态：已给具体推荐目录、文件组织和使用范围，尚未实施统一入口、自动录制、清理／归档策略或额外备份。script 的追加／刷新行为参考其手册并已核对本机 util-linux 2.23.2；没有为了方案咨询配置 logrotate 或自动删除日志。
+- RB2 结果与帮助边界保持，资源保留，后续仍需清理安排。P33、S1 暂缓，实际学习时长未知，普通答疑仅本地保存，不 checkpoint／派单、不生成正式记录或新等级。
+
+### 4.98 2026-12-13：获授权配置 lab-record 统一录制入口，实际验证通过
+
+- 用户明确要求按长期方案在 master 配置统一目录和简短录制入口，每次实验启动一次，按日期／会话保存命令及返回，保留原提示符和 history，并代为验证。助手完成该范围配置，没有修改 K8s 对象、其他节点或自动录制所有登录。
+- 使用 project-baseline-audit 与 security-review 做限定范围基线及日志安全复核，完整需求、基线表、源函数、验证、安全控制和回退保存到 [终端日志维护说明](../operations/TERMINAL_RECORDING.md)。本次为远程 Bash 配置，无应用 UI／API／构建流水线变更。
+- 实查环境 Bash 4.2.46、script=util-linux 2.23.2；现有 history 配置正常、无同名入口。先核对 .bashrc 哈希，再备份为 /root/.bashrc.before-lab-record-20261213.feuiKv。原 .bashrc 所有内容逐字节保留为前缀，仅末尾新增交互式 source 加载段；.bash_profile 未改。
+- 函数实际路径 /root/.config/k8s-lab/recording.bash，root:root／0600；配置目录、/root/k8s-learning-logs、terminal 和日期子目录均 0700，日志 0600。目标文件用 vim Ex 模式写入；临时源片段已清理。新交互登录可调用 lab-record，支持可选标签；当前已打开的用户终端先 source ~/.bashrc 一次或重连，之后每次实验仅手动启动入口。
+- 输出组织：/root/k8s-learning-logs/terminal/YYYY-MM-DD/session-HHMMSS-master-root-label.随机后缀.log，日期显式使用 Asia/Shanghai；mktemp 创建独立文件，避免覆盖或多会话混写。入口打印日志绝对路径，录制 Shell 的 K8S_LAB_SESSION_LOG 也指向当前文件。
+- 录制仅在用户调用后开始，通过兼容本机版本的 script -q -f -e 实现；导出既有提示符／history 值给本次子 Shell，父 Shell 环境不变。退出录制后回到原 Shell，传回录制 Shell 的最终退出状态；不冒称自动记录每条命令退出码。
+- 功能测试实际通过：新建带 PTY 的交互登录自动加载入口；两次同标签会话生成不同日志；录制尚未结束时文件中已能读取独立 stdout／stderr 标记；另一次 SSH 又读回这两份日志，确认助手可获取返回。自定义 PS1、PROMPT_COMMAND、HISTFILE／HISTCONTROL、histappend 和父 Shell umask 保持，history 自动追加仍正常。
+- 边界测试实际通过：exit 返回原 Shell，最终状态 7／0 正确；嵌套录制、路径越界标签、非交互调用被拒绝；没有残留测试录制进程。测试使用独立临时 HISTFILE 并清理，未混入用户实际命令历史。两份完整验证日志带 selftest 标签，路径见维护说明，不计用户实验或技能证据。
+- 验证工具最初有 Python 2 unicode repr 和终端控制字符匹配问题，修正测试脚本后整套检查通过；录制函数实现未因此改动。早期 selftest 调试日志可能保留，不能据其内容推定用户操作。
+- 配置最终 SHA-256：.bashrc=0be8c6943542454c564690ef1530561a33c8d02a5162cf5a3fd1ad0b9bd3ba52；recording.bash=638e4b3c4e000fac4452667f7d88caa823844d8412c6a51ca40e27150efda228；.bash_profile 保持 173704a195292bed3d32ebaff5ace8810f7d02e986c43c0cb514d173dc4b2d5c。Bash 语法、原内容与加载段唯一性均复核通过。
+- 安全复核：固定私有目录、参数校验并引用、无 eval／任意命令拼接；仅主动实验会话、不增常驻任务，不清空 history。屏幕显示的秘密也可能进入私有原始日志，原始日志不写 Git；维护文档仅含配置及测试标记。未配置自动删除／轮换或额外备份，主机本地日志不等于异机备份。
+- 性质与后续：这是助手获授权的辅助工具配置，不计用户独立 K8s 实操、学习时长或新等级。用户实际终端启用录制仍需其手动启动；以后检查相关日志加 history 和实时状态。RB2 状态与证据边界不变，资源仍保留待后续清理，P33／S1 不变，时长未知；本轮保存本地文档，不因辅助配置单独判整个学习主题收尾或触发派单。
+
+### 4.99 2026-12-13：用户实际录制会话可读，说明 Vim 编辑记录边界
+
+- 用户报告已启动 lab-record 并执行查询，要求确认命令及返回是否可见，同时询问 Vim 文件修改能否收集。助手只读检查新日志目录、相关录制进程、明确的用户日志及该实验源清单；未停止录制、修改配置／文件或变更集群。
+- 实际用户日志为 /root/k8s-learning-logs/terminal/2026-12-13/session-212513-master-root-lab.7Oon1Q.log，5428 字节、root:root／0600；与先前三份 selftest 文件区分。检查时 script 仍在运行，同一路径可见两个相关进程是该工具的进程结构，不据此当作两个独立录制会话。
+- 明确可见的实际查询与输出：curl -I 10.244.2.15，响应包含 HTTP/1.1 200 OK、Server: nginx/1.6.2、Content-Length: 16 等响应头。只能据此确认这次 HEAD 请求及状态，不能把响应头当作页面正文或补证旧 v2／v3 历史响应；没有声称用户提及的每条查询都已逐条验收。
+- 明确可见两次 vim web-deployment.yaml，画面包含 YAML、APP_VERSION、插入模式、:wq 和两次“67L, 1455C 已写入”提示。第一次打开画面显示 v1，下一次打开显示 v2，存在编辑和保存痕迹；不只凭重绘文本推断每次按键或完整差异。
+- 直接读取 /root/k8s-labs/rollback-20261213/web-deployment.yaml：1455 字节，mtime=2026-12-13 21:25:44 +0800，第 33–34 行 APP_VERSION 的 value 已保存为 v1。本轮没有读取新的 live Deployment 或执行 apply，不从文件编辑推定线上发生新发布。
+- 日志中含 552 段 CSI 控制序列，属于 Vim／终端画面定位、擦除和重绘等正常显示数据。只去掉控制序列会把不同时刻屏幕内容拼接，不能作为可靠的最终 YAML 或逐行 diff。方向键切换历史和退格也留下过显示痕迹，不能把每段可见字符串都当作已经执行的命令；继续结合 history 和实际输出。
+- 答复边界：lab-record 可以保存 Vim 的终端显示过程、部分编辑痕迹及保存提示，但不是原始按键日志、文件备份或版本管理系统；准确审核修改需要直接读保存后的文件，必要时对比修改前副本／Git 差异。本轮不自行启用输入键盘记录、Vim undo 持久化、自动备份钩子或改 Vim 配置。
+- 日志读取时只在读取结果中处理显示控制符并过滤敏感外观行，原始文件保持不变。首轮 Python 2 输出 UTF-8 的编码处理已修正后读取成功，该临时读取错误不是日志损坏或用户命令失败。
+- 更新 [终端日志说明](../operations/TERMINAL_RECORDING.md) 的真实用户验证与 Vim 问答，官方机制依据 script 手册关于全屏编辑器控制字符的说明。此项验证的是辅助工具实际使用，不新增 K8s 能力等级或新试题。资源保留，P33／S1 不变、时长未知，本地保存，不 checkpoint／派单。
+
+### 4.100 2026-12-13：确认文件改动可直接追问，实操前提醒录制
+
+- 用户原意：文件修改上助手拿不准时可以直接询问用户确认；以后在机器上实操，希望提醒使用 lab-record 记录操作。已将两项约定保存到 AGENTS.md 第 2 节及 PROFILE.md，跨会话通过项目文件接续。
+- 文件复核方式：先核对保存后文件、可用的修改前副本／版本差异与相关日志；证据仍不足时，只针对不确定的关键差异询问用户，不凭 Vim 屏幕重绘猜测，也不对已确认部分反复追问。该偏好不是每次编辑都新增审批，更不授权助手擅自修改文件。
+- 录制提醒方式：在学习会话开始／恢复真实机器实操，或切换机器／终端、SSH 重连时，简短提醒确认已启动 lab-record；同一终端明确仍在录制时不重复要求。入口现仅部署于 master/root，其他机器按实际确认；不改变 Mac 只做书面学习的限制。
+- 提醒由会话中的实操引导触发，不设定时任务、常驻监控或自动录制，不因此自动连接服务器。本轮只保存偏好，没有新的服务器检查／配置、实验或考核，不改变已验证状态与技能等级。
+- 最新实际录制检查仍为 4.99，不能把这次偏好确认当作再次验证录制进程仍在运行；后续按实际状态判断。RB2 及待清理资源、P33／S1、实际学习时长未知均保持，本地保存，不 checkpoint／派单或生成正式记录。
+
+### 4.101 2026-12-14：布置 RB3 实验资源清理，保留清单与统一录制日志
+
+- 用户明确要求接续清理本次回滚实验，保留清单和录制日志；只提供必要参数和验收标准，由用户组织命令，完成后助手再检查。本轮不连服务器、不代删除；不把上次健康快照当作今天实时检查结果。
+- Windows 本地 status 显示 HEAD=1649218c03c97c8a3265d9621236e95f68429d55、dirty=true、未暂存、相对缓存 ahead／behind=0；remote_checked=false。本地改动为本会话进行中学习记录与录制配置文档，继续以本地记录接续，未声称远端最新；尚未清理验收／主题收尾，本轮不因回复或日期变化单独提交／派单。
+- 已按 4.100 提醒：当前 master 终端先确认 lab-record 已启用，若同一会话仍在录制直接继续；新终端／重连则启动新的实验录制。没有再次假设旧会话仍运行，也不自动启动录制。
+- RB3a 清理前：在 master 核对 Namespace=k8s-lab-rollback-20261213 的资源归属，保存 Deployment／RS／Pod 列表及当前修订历史到本次会话日志，便于删除后复核。既有环境版本为 v1.22.2；最后的健康 v1／修订 6 是前次实测，当前对象由用户核对。对 default 原有 nginx Deployment 和 kubernetes／nginx Service 留清理前后对照。
+- RB3b 清理范围：整个上述独立 Namespace，包含其 web Deployment、该实验全部 RS／Pod 及命名空间内其他本实验对象。最终按名称查询 Namespace 返回 NotFound，不以 delete 回显或暂时 Terminating 当作完成；等待上限建议 120 秒，未完成保留现状及报错反馈。只给目标和标准，不提供删除命令或脚本。
+- RB3c 保留与验收：/root/k8s-labs/rollback-20261213/web-deployment.yaml 仍在原路径、可读、期望 APP_VERSION=v1；实验清单目录／备份保留；/root/k8s-learning-logs/terminal/ 中既有各日期／会话日志仍在，本次清理输出也已记录；lab-record 及 history 既有配置保持。default 原有 nginx Deployment、kubernetes／nginx Service 与清理前对照无意外变化，其他旧实验不属本次清理；不删除共享镜像缓存或主机目录。
+- 命名空间内对象随删除清理，master 主机上的清单和日志不是 Namespace 内资源，两者保留不矛盾。原始日志继续留服务器、不进入 Git；本轮未授权删除录制日志、工具配置或归档资料。
+- 消息末以 RB3a／b／c 提供简短空白模板，可填实际输出或会话日志路径，不要求重抄已录制的全部命令。用户完成后按授权只读结合相关 history、终端日志、Namespace 与 default 状态、保留文件路径复核；异常则先取证，不据一句“已删除”补造结果。
+- 进度状态：清理待执行、待证据，不标实验收尾或新增能力。清理最终通过后再整理本主题记录，按 Windows 主题收尾规则 checkpoint 并交固定 SHA 专用会话上传，不在学习会话阻塞推送。实际学习时长未知，不生成满半小时正式记录；默认回滚分支未覆盖及助手补查帮助链保留。P33／S1 仍待后续选择。
+- 官方依据：[Namespaces 管理说明](https://kubernetes.io/docs/tasks/administer-cluster/namespaces/) 中删除命名空间的范围及异步 Terminating 行为；采用适用于既有 v1.22.2 的基础 Namespace 行为，不引入新 API／参数。原先尝试的归档 walkthrough 地址不可读，未声称读到该页内容。
+
+### 4.102 2026-12-14：RB3 清理验收通过，回滚巩固实操主题收尾
+
+- 用户报告已完成清理，并明确要求结合 history、录制日志和集群状态检查。助手仅在 Windows 通过 vm01/master 执行本次相关的只读检查，没有代删除、重建资源或停止录制。
+- 删除证据：相关已保存 history 中存在 `kubectl delete namespaces k8s-lab-rollback-20261213`；当前实验录制文件保留该命令的终端显示及 `namespace "k8s-lab-rollback-20261213" deleted` 回显。命令显示中夹有补全提示音 BEL，不能用未经清理的原文子串未命中断言未执行；history、日志回显与当前状态相互核对。实时按完整名称查询 Namespace 返回 NotFound／退出码 1，符合删除验收，未停留在 Terminating。
+- 清理前资源／修订记录沿用 4.92–4.99 已取得证据；本次日志未显示另行完整重做清理前快照，不补造该步骤，也不把历史命令当作全部独立排障能力。该 Namespace 中原 web Deployment、RS／Pod 随命名空间清理；修订 6、原 UID 和 Pod 地址均仅供历史复盘，不再作为现存目标。
+- 清单保留：/root/k8s-labs/rollback-20261213/web-deployment.yaml 仍存在且可读，1455 字节，root:root、0644，APP_VERSION=v1；主机实验目录未随 Namespace 删除。
+- 日志保留：/root/k8s-learning-logs/terminal/2026-12-13/ 的既有四份会话文件均在，包含三份工具自测文件与用户实验文件 session-212513-master-root-lab.7Oon1Q.log。实验日志当前 5610 字节，较前次增加 182 字节并收录本次删除结果；文件 0600、日志目录 0700。自测日志不计作用户实操证据。当前仍为 12 月 13 日启动的同一录制会话，script 进程仍在，跨日期不要求另开文件，助手未结束录制。
+- 工具配置保留：/root/.config/k8s-lab/recording.bash（2416 字节，0600）仍在；其 SHA-256 为 638e4b3c4e000fac4452667f7d88caa823844d8412c6a51ca40e27150efda228，/root/.bashrc 为 0be8c6943542454c564690ef1530561a33c8d02a5162cf5a3fd1ad0b9bd3ba52，与安装验收一致，history 自动保存和录制入口配置未改动。原始日志继续留 master，不进入 Git。
+- default 验收：原 nginx Deployment UID=0acee406-399e-4bce-85b4-aea58fec2936，期望／实际／更新／就绪／可用副本均为 1；原 Pod nginx-5d54fb6d7f-bfdwt（UID=19ce4c57-e4b8-422f-9c8c-422e5e13369e）仍 Running、1/1、重启 0，位于 node2、10.244.2.2。kubernetes Service 仍为 ClusterIP 10.96.0.1:443，nginx Service 仍为 10.109.7.172:80、NodePort 30255，Endpoints 分别指向 192.168.169.3:6443 与原 nginx Pod 10.244.2.2:80。master 请求 http://192.168.169.3:30255/ 实测 HTTP 200，返回原 nginx 默认欢迎页，符合 default 原应用预期。未据此扩大为全局网络／DNS 或其他旧实验健康结论。
+- 验收结论：RB3 清理通过；本轮 RB0–RB3 回滚巩固实操主题已收尾。已覆盖基础准备、故障版本与指定修订回滚、源文件同步、多版本修订辨识、录制取证及实验清理；默认 undo 分支未覆盖按历史约定延期，不为补齐形式重建实验。RB1 故障期助手补查、RB2 v2／v3 历史响应按用户确认等证据边界继续保留，不据主题收尾授予技能等级。
+- 按 Windows 主题收尾规则整理本地记录、checkpoint 后将固定完整 SHA 交注册的 GitHub 同步专用会话；学习会话不执行网络 push／pull，也不等待上传，派单与远端完成分开说明。实际学习时长未知，仍为草稿，不生成满半小时正式记录。观看位置 P33、S1 暂缓，后续由用户选择接续 Service；本次不自动追加考核。
+
 ## 5 下次续接
 
-先读 [PROGRESS.md](PROGRESS.md) 和 4.80；本轮 Deployment 实操与 L6 清理已收尾，用户亲手／用户报告／助手代修的证据边界保留，不重复要求已完成的清理。课程位置仍 P33，下次按用户选择接回 S1 Service 首答或复盘；不自动追加考核。实验 Namespace 已不存在，旧 Pod IP 和 revision 6 不再是可操作对象；重练应基于保留的修正源 YAML，重新创建并记录修订。旧 lab-web 故障另记，实际学习时长未知，草稿未正式归档。
+先读 [PROGRESS.md](PROGRESS.md) 和 4.102：RB3 已只读验收通过，回滚巩固实操主题已收尾；Namespace=k8s-lab-rollback-20261213 已删除，旧修订／Pod 地址均是历史证据。master 源清单、统一录制日志及工具配置保留，default 原资源与 NodePort 访问正常。无需再次清理或重建补测；默认回滚分支未覆盖和历史帮助边界继续保留。后续优先由用户选择接续 P33 Service／S1，不自动出题或推进掌握等级。开始／换终端提醒确认 lab-record，同一录制会话不重复；文件差异不足时直接询问。主题收尾进行本地 checkpoint／异步派单，远端完成另按专用会话结果核实。时长未知，草稿未正式归档。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 

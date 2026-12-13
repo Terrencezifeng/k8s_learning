@@ -1,6 +1,6 @@
 # K8s 当前计划
 
-当前已经完成集群修复及其网络、DNS、应用访问验收。学习进度更新于 2026-12-13：观看位置 P33。本轮 Deployment 配置更新／回滚及排障实操已收尾：用户有初检、创建、取证及最终清理的原始输出，v1／v2 部分结果由用户报告；页面目录问题由助手获授权代修并实测，两类证据分别保留，不推定用户独立能力。用户已删除本轮 Namespace、按名称确认 NotFound，default/nginx Deployment 与 Service 保留；master 源 YAML／备份留作复盘，已删除实验的 revision 6 和 Pod IP 仅为历史。无新增章末等级，时长未知；下次可按用户选择接回 P33 Service 的 S1，旧 lab-web 故障另记。详细证据见 [学习进度](docs/learning/PROGRESS.md)。
+当前已经完成集群修复及其网络、DNS、应用访问验收。学习进度更新于 2026-12-14：观看位置 P33。本轮 RB0–RB3 回滚巩固实操及清理已收尾：用户完成操作，助手结合 history、录制日志与实时状态核对 Namespace=k8s-lab-rollback-20261213 已 NotFound，master 清单 APP_VERSION=v1 与统一日志保留，default 原 nginx／Service 正常、NodePort 实测 HTTP 200。健康 v1／修订 6 等旧实验对象仅为历史证据。阶段响应按用户确认、history／模板和助手实时检查分开；默认分支未覆盖及助手补查历史保留，不推定独立等级。master/root 的 history 与手动 lab-record 已配置并验证；实操前提醒确认录制，只给必要题设和验收标准，用户组织命令。主题收尾本地 checkpoint 后交专用同步会话，不将派单当作上传完成。S1 暂缓，后续由用户选择接续 Service；旧 lab-web 故障另记，时长未知。详细证据见 [学习进度](docs/learning/PROGRESS.md)。
 
 ## 1 已完成的工作
 

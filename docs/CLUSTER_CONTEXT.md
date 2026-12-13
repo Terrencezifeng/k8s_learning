@@ -84,3 +84,7 @@ SSH/MCP 超时后先检查远程进程和 systemd 任务。超时关闭 SSH 不�
 ## 7 2026-10-29 自动校时维护
 
 三台原有 chronyd 虽运行但仍慢约 23 小时，已配置持续校正大偏差（makestep 1.0 -1，约 64 秒轮询），并新增开机启用的 k8s-time-sync.service。三台同步与服务重新启动验证通过；整机重启和真实 VMware 挂起恢复尚未实测。脚本、备份路径、检查命令和回滚见 [自动校时维护说明](operations/TIME_SYNC.md)。这是后续维护，不改变原交接 ZIP 和清单。
+
+## 8 2026-12-13 实验终端日志
+
+master/root 已配置手动入口 lab-record。新交互登录自动加载入口，开始实验时手动启动一次，可按日期与会话将屏幕输出保存到 /root/k8s-learning-logs/terminal/；退出录制后回原 Shell，普通登录不会自动录制。现有提示符、PROMPT_COMMAND 和 history 设置保留，原始日志限 root 访问、不入 Git。两次独立会话、录制期间 stdout／stderr 可读、history 共存及退出返回已实测。使用、源配置、验证和回退见 [实验终端日志说明](operations/TERMINAL_RECORDING.md)。
