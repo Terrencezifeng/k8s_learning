@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C4通过，PC01确认书面4，含此前PC03／04／05／06共5／9项。下一题PC-C5核对选择器、Pod归属与模板匹配。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.139及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.9–6.10节。
+状态：2026-12-18，PC-C5的Pod归属判断通过，模板标签匹配已讲解，待间隔后验证。下一题PC-C6核对DaemonSet节点标签变化。书面达标5／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.140及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10–6.11节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1585,9 +1585,15 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - PC01结合C3b与C4两个不同场景中的独立表现，并复用Q1c的创建／调度／节点执行链及C1a的受控数量判断，确认书面4。此前两项首答错误和直接讲解后的练习均保留。书面达标共5／9，实操等级无变化，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)7.4节。
 - 下一题PC-C5检查Pod标签改动、控制器归属和新清单的模板校验，完整题设见报告6.10节。P33／S1暂缓，实际学习时长未知。
 
+### 4.140 2026-12-18：PC-C5归属判断通过，讲解模板标签校验
+
+- A的`lane`改为`off`后不再匹配RS；B仍有其他控制器的有效引用，不能被该RS收养。用户两项判断及依据正确，保存为PC02独立应用证据。
+- 模板校验答“不知道”，并询问改的是`lane`的值还是键。明确原题是`lane: "day"`改为`lane: "off"`，键不变。RS创建时，API Server检查模板标签能否满足RS选择器的所有条件；此处`off`不属于`[day, night]`，校验不通过。已核对v1.22.2源码，作为答后讲解，后续隔开其他场景再补一次模板校验。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10节。
+- 下一题PC-C6检查DaemonSet面对现有节点标签变化时删除、保留或创建Pod的分布，完整题设和模板见报告6.11节。PC01／03／04／05／06书面4保持，无新实操；P33／S1暂缓，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10节及4.139。PC-C4已通过，PC01／03／04／05／06确认书面4。PC-C5待答，v1.22.2书面假设，`assessment-review`内RS `ledger-worker`的选择器要求`app=ledger`且`lane In [day, night]`。A原由该RS控制，`app=ledger`不变，`lane`由`day`改为`off`。B标签为`app=ledger,lane=night`，控制器引用仍有效，指向`ReplicationController/ledger-legacy`。两个Pod均Running且未删除。问下一轮是否继续管理A、能否收养B及各自依据。另看准备新建的RS清单，选择器相同，模板`app=ledger`不变，`lane`由`day`改为`off`，判断能否通过匹配校验及决定结果的标签和值。重贴题设和空白模板。P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11节及4.140。PC-C5第1问已通过，第2问已讲解，隔开其他内容后通过新题验证。当前PC-C6待答：v1.22.2书面假设，`assessment-review`中`node-log-agent`模板`nodeSelector: {logging: enabled}`；只有三个Ready且资源足够、无污点的节点，镜像可用。原`worker-a`／`worker-b`为`enabled`且有该DaemonSet的Pod，`worker-c`为`disabled`且无；标签调整为`worker-a`变`disabled`、`worker-b`不变、`worker-c`变`enabled`。问协调完成后三节点各自的Pod动作、理由和最终总数。重贴必要题设和空白模板。P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
