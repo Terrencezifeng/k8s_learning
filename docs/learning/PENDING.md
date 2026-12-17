@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C5的Pod归属判断通过，模板标签匹配已讲解，待间隔后验证。下一题PC-C6核对DaemonSet节点标签变化。书面达标5／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.140及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10–6.11节。
+状态：2026-12-18，PC-C6通过，PC07确认书面4，书面达标6／9项。下一题PC-C7核对Job失败后的并行与补建。PC-C5模板匹配已讲解，待间隔后验证。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.141及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11–6.12节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1591,9 +1591,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 模板校验答“不知道”，并询问改的是`lane`的值还是键。明确原题是`lane: "day"`改为`lane: "off"`，键不变。RS创建时，API Server检查模板标签能否满足RS选择器的所有条件；此处`off`不属于`[day, night]`，校验不通过。已核对v1.22.2源码，作为答后讲解，后续隔开其他场景再补一次模板校验。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10节。
 - 下一题PC-C6检查DaemonSet面对现有节点标签变化时删除、保留或创建Pod的分布，完整题设和模板见报告6.11节。PC01／03／04／05／06书面4保持，无新实操；P33／S1暂缓，实际时长未知。
 
+### 4.141 2026-12-18：PC-C6通过，PC07确认书面4
+
+- 用户独立答出`worker-a`删除、`worker-b`保留、`worker-c`新建，分别给出节点标签依据，最终总数2。与Q7的新增节点及污点场景相互补充，确认DaemonSet书面4。书面达标6／9项，暂无新实操，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11、7.4节。
+- 下一题PC-C7核对Job出现失败Pod后的并行与补建，题设和空白模板见报告6.12节。PC-C5模板校验待间隔后验证。P33／S1暂缓，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11节及4.140。PC-C5第1问已通过，第2问已讲解，隔开其他内容后通过新题验证。当前PC-C6待答：v1.22.2书面假设，`assessment-review`中`node-log-agent`模板`nodeSelector: {logging: enabled}`；只有三个Ready且资源足够、无污点的节点，镜像可用。原`worker-a`／`worker-b`为`enabled`且有该DaemonSet的Pod，`worker-c`为`disabled`且无；标签调整为`worker-a`变`disabled`、`worker-b`不变、`worker-c`变`enabled`。问协调完成后三节点各自的Pod动作、理由和最终总数。重贴必要题设和空白模板。P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12节及4.141。当前PC-C7待答：v1.22.2书面假设，`assessment-review`内Job `invoice-export`配置`completions: 6`、`parallelism: 3`、`restartPolicy: Never`，已有4个成功、1个Running、A已Failed、无其他Pod或正在创建的请求。重试预算未耗完，退避已结束，控制器和节点正常，无暂停、超时或资源不足。问剩余成功数、下一轮新建Pod数量及理由、A内是否自动重启及创建新Pod的控制器。重贴题设和空白模板。PC-C5模板校验待间隔验证；P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
