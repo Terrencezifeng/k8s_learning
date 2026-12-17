@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C8的A及依据正确、B判为不通过正确，只需澄清B的理由。PC-C7的Job创建职责待间隔复测。书面达标6／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.143及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节。
+状态：2026-12-18，PC-C8通过，PC02确认书面4，合计7／9项。下一题PC-C9核对Job与CronJob的对象职责及并发。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.144及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13–6.14节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1606,9 +1606,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - A通过及`app=export`、`run-mode=batch`的理由正确。B判不通过正确，理由写“`run-mode`不知道”，尚不能判断指键不存在还是值不符，仅澄清这句话。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节。
 - 续答沿用原题，只问B的理由；未提供判据答案，不另计独立检查。书面达标仍为6／9项，无新实操，实际时长未知。
 
+### 4.144 2026-12-18：PC-C8通过，PC02书面4
+
+- 用户澄清B未提供`run-mode`的键和值，不满足选择器；理由正确。C8的首答和续答算一次检查。结合C5独立答对的标签失配和收养资格、Q2的标签匹配证据，PC02确认书面4，合计7／9项。无新实操，详见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13、7.4节。
+- 下一题PC-C9结合Job补建与CronJob的定时触发和`Forbid`，题目见评估报告6.14节。P33／S1暂缓，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节及4.143。PC-C8仅B的原因待澄清：Kubernetes v1.22.2假设，`assessment-review`中新建RS `export-worker`的选择器要求`app=export`及`run-mode In [batch, replay]`，模板B是`app=export,mode=batch,zone=east`。A及B不通过的结论已认可，重贴B的YAML和空白模板，补B的`run-mode`条件失败原因。之后再复查Job创建职责；P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.14节及4.144。PC-C9待答：v1.22.2，`assessment-review`中CronJob `snapshot-export`每10分钟触发、`concurrencyPolicy: Forbid`，14:00已有Job J，`completions: 1`、`parallelism: 1`、`restartPolicy: Never`。14:06唯一Pod失败、J可重试且退避结束，问谁发起补建及是否等定时；14:10 J仍活跃，问是否新建Job及原因；14:20 J已成功且该CronJob无活跃Job，其他调度条件满足，问创建者及对象类型。重贴题设和空白模板。P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
