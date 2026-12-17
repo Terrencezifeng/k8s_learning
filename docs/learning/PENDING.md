@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，用户在Mac恢复第五章书面评估。PC-C3b容器恢复职责和两类验收的检查方法答对，当前续第2问的发布完成判据、业务检查范围和成功响应条件。PC03／04／05书面4级保持。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.137及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8节。
+状态：2026-12-18，PC-C3b通过，PC06确认书面4，含此前PC03／04／05共4／9项。下一题PC-C4核对Deployment和ReplicaSet的扩容分工。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.138及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8–6.9节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1572,9 +1572,16 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 首答正确写出由kubelet按`restartPolicy: Always`组织重启、节点容器运行时实际执行。作为PC01恢复职责的间隔后独立应用证据；控制循环和Deployment／RS职责仍按范围核齐。发布检查选对`kubectl rollout status deployment orders-api -n assessment-review`，业务检查选对新版Pod的HTTP 8080 `/version`并核对`v2`。待补发布完成判据及业务检查的覆盖范围和完整成功响应条件，详见[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8节。
 - 只续PC-C3b第2问，沿用同一修复后假设场景，重贴必要上下文和空白模板。PC03／04／05书面4保持，C3a与C3b合计同一综合检查，无新实操或等级变化。P33、Service／S1暂缓与实际学习时长未知保持。
 
+### 4.138 2026-12-18：PC-C3b通过，PC06书面4，明确书面验收题的作答范围
+
+- 用户续答指出`deployment "orders-api" successfully rolled out`是发布完成提示，业务覆盖滚动更新后的所有新版Pod，逐个请求HTTP 8080的`/version`并判断正常返回`v2`。发布结果、检查覆盖面和响应内容均符合题设；题面未约定固定HTTP状态码，未填写具体值不扣项。答后补充接口若约定200，应验收HTTP 200及响应体`v2`。
+- PC06结合PC-Q6a／c与C3a／b两个不同场景的独立判断与验收，以及C2c准确的取证命令，确认书面4。C3a／b和续答合一个检查，新增书面达标总数4／9，无新实操。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8、7.4节。
+- 用户建议书面验收提问具体一点，相关题应明确提示状态码、返回内容／关键字等必要条件。已记入[学习画像](PROFILE.md)；题设给出应用约定，填写栏点明所需内容，反馈补充题面未要求的规范。
+- 下一题PC-C4核对扩容时Deployment与ReplicaSet的具体分工，完整题设和空白模板在评估报告6.9节。P33／S1暂缓，实际学习时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8节及4.137。PC-C3a诊断及PC-C3b第1问恢复职责已通过。只续PC-C3b第2问：Kubernetes v1.22.2假设，`assessment-review`内Deployment `orders-api`目标3，`APP_PORT`在Pod模板中已修为字符串`"8080"`，v2已提交且正在推进，其他配置有效，无HPA或并发修改，HTTP 8080 `/version`应返回`v2`。用户已选发布状态命令及新版Pod的接口，续问发布完成判据、业务检查范围和成功响应条件。本轮只需书面回答，重贴必要题设和空白模板。PC03／04／05书面4保持，P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.9节及4.138。PC-C3a／b已完成，PC03／04／05／06已确认书面4。当前PC-C4待答：v1.22.2书面假设，`assessment-review`内Deployment `billing-api`与唯一RS `billing-api-65dbf6c778`原目标2，已有2个受控活跃Pod均Ready。API Server接受只修改Deployment目标2→3，RS此刻目标仍2，模板不变，控制器正常，无HPA或并发修改。问先更新RS目标的控制器、对象字段及前后值，以及随后发起Pod创建请求的控制器和数量。重贴题设和空白模板。P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
