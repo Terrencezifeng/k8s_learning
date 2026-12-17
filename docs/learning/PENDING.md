@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C7计数和`Never`判断正确，Job创建Pod对象的职责已讲解待验证。下一题PC-C8复测ReplicaSet模板匹配。书面达标6／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.142及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12–6.13节。
+状态：2026-12-18，PC-C8的A及依据正确、B判为不通过正确，只需澄清B的理由。PC-C7的Job创建职责待间隔复测。书面达标6／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.143及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1601,9 +1601,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - PC-C7正确答出还需2次成功、已有1个运行Pod所以补1、A内的容器按`Never`不重启。把创建Pod对象归给节点kubelet。答后讲解由Job控制器向API Server创建Pod对象，kubelet仅处理调度到其节点的Pod的容器启动等动作。正确证据保留，PC08暂待补证，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12节。
 - 下一题PC-C8间隔复测C5模板匹配，比较含额外标签与缺少必选标签的两套模板，见6.13节。书面达标仍为6／9项，无新实操，P33／S1暂缓，实际时长未知。
 
+### 4.143 2026-12-18：PC-C8模板校验结论正确，B的理由待澄清
+
+- A通过及`app=export`、`run-mode=batch`的理由正确。B判不通过正确，理由写“`run-mode`不知道”，尚不能判断指键不存在还是值不符，仅澄清这句话。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节。
+- 续答沿用原题，只问B的理由；未提供判据答案，不另计独立检查。书面达标仍为6／9项，无新实操，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节及4.142。PC-C8待答：v1.22.2书面假设，`assessment-review`中新建ReplicaSet `export-worker`，选择器要求`app=export`及`run-mode In [batch, replay]`。分别把A（`app=export,run-mode=batch,zone=east`）或B（`app=export,mode=batch,zone=east`）写进`spec.template.metadata.labels`，问哪套能通过校验及各自关键字段和值，重贴YAML及空白模板。PC-C7只留下Job创建对象职责待间隔复测；P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节及4.143。PC-C8仅B的原因待澄清：Kubernetes v1.22.2假设，`assessment-review`中新建RS `export-worker`的选择器要求`app=export`及`run-mode In [batch, replay]`，模板B是`app=export,mode=batch,zone=east`。A及B不通过的结论已认可，重贴B的YAML和空白模板，补B的`run-mode`条件失败原因。之后再复查Job创建职责；P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
