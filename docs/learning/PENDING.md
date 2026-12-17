@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C3b通过，PC06确认书面4，含此前PC03／04／05共4／9项。下一题PC-C4核对Deployment和ReplicaSet的扩容分工。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.138及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.8–6.9节。
+状态：2026-12-18，PC-C4通过，PC01确认书面4，含此前PC03／04／05／06共5／9项。下一题PC-C5核对选择器、Pod归属与模板匹配。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.139及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.9–6.10节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1579,9 +1579,15 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户建议书面验收提问具体一点，相关题应明确提示状态码、返回内容／关键字等必要条件。已记入[学习画像](PROFILE.md)；题设给出应用约定，填写栏点明所需内容，反馈补充题面未要求的规范。
 - 下一题PC-C4核对扩容时Deployment与ReplicaSet的具体分工，完整题设和空白模板在评估报告6.9节。P33／S1暂缓，实际学习时长未知。
 
+### 4.139 2026-12-18：PC-C4通过，PC01书面4
+
+- PC-C4首答正确：Deployment控制器把RS的`spec.replicas`从2改为3；RS控制器发起创建1个Pod的请求。按题意接受资源名简称，两小问属同一次无当前题答案提示的独立应用。
+- PC01结合C3b与C4两个不同场景中的独立表现，并复用Q1c的创建／调度／节点执行链及C1a的受控数量判断，确认书面4。此前两项首答错误和直接讲解后的练习均保留。书面达标共5／9，实操等级无变化，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)7.4节。
+- 下一题PC-C5检查Pod标签改动、控制器归属和新清单的模板校验，完整题设见报告6.10节。P33／S1暂缓，实际学习时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.9节及4.138。PC-C3a／b已完成，PC03／04／05／06已确认书面4。当前PC-C4待答：v1.22.2书面假设，`assessment-review`内Deployment `billing-api`与唯一RS `billing-api-65dbf6c778`原目标2，已有2个受控活跃Pod均Ready。API Server接受只修改Deployment目标2→3，RS此刻目标仍2，模板不变，控制器正常，无HPA或并发修改。问先更新RS目标的控制器、对象字段及前后值，以及随后发起Pod创建请求的控制器和数量。重贴题设和空白模板。P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.10节及4.139。PC-C4已通过，PC01／03／04／05／06确认书面4。PC-C5待答，v1.22.2书面假设，`assessment-review`内RS `ledger-worker`的选择器要求`app=ledger`且`lane In [day, night]`。A原由该RS控制，`app=ledger`不变，`lane`由`day`改为`off`。B标签为`app=ledger,lane=night`，控制器引用仍有效，指向`ReplicationController/ledger-legacy`。两个Pod均Running且未删除。问下一轮是否继续管理A、能否收养B及各自依据。另看准备新建的RS清单，选择器相同，模板`app=ledger`不变，`lane`由`day`改为`off`，判断能否通过匹配校验及决定结果的标签和值。重贴题设和空白模板。P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
