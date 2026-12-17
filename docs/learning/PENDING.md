@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C6通过，PC07确认书面4，书面达标6／9项。下一题PC-C7核对Job失败后的并行与补建。PC-C5模板匹配已讲解，待间隔后验证。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.141及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11–6.12节。
+状态：2026-12-18，PC-C7计数和`Never`判断正确，Job创建Pod对象的职责已讲解待验证。下一题PC-C8复测ReplicaSet模板匹配。书面达标6／9项，观看位置P33，Service／S1暂缓，实际学习时长未知。见4.142及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12–6.13节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1596,9 +1596,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户独立答出`worker-a`删除、`worker-b`保留、`worker-c`新建，分别给出节点标签依据，最终总数2。与Q7的新增节点及污点场景相互补充，确认DaemonSet书面4。书面达标6／9项，暂无新实操，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.11、7.4节。
 - 下一题PC-C7核对Job出现失败Pod后的并行与补建，题设和空白模板见报告6.12节。PC-C5模板校验待间隔后验证。P33／S1暂缓，实际时长未知。
 
+### 4.142 2026-12-18：PC-C7计数和重启策略通过，Job职责待复测
+
+- PC-C7正确答出还需2次成功、已有1个运行Pod所以补1、A内的容器按`Never`不重启。把创建Pod对象归给节点kubelet。答后讲解由Job控制器向API Server创建Pod对象，kubelet仅处理调度到其节点的Pod的容器启动等动作。正确证据保留，PC08暂待补证，见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12节。
+- 下一题PC-C8间隔复测C5模板匹配，比较含额外标签与缺少必选标签的两套模板，见6.13节。书面达标仍为6／9项，无新实操，P33／S1暂缓，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.12节及4.141。当前PC-C7待答：v1.22.2书面假设，`assessment-review`内Job `invoice-export`配置`completions: 6`、`parallelism: 3`、`restartPolicy: Never`，已有4个成功、1个Running、A已Failed、无其他Pod或正在创建的请求。重试预算未耗完，退避已结束，控制器和节点正常，无暂停、超时或资源不足。问剩余成功数、下一轮新建Pod数量及理由、A内是否自动重启及创建新Pod的控制器。重贴题设和空白模板。PC-C5模板校验待间隔验证；P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13节及4.142。PC-C8待答：v1.22.2书面假设，`assessment-review`中新建ReplicaSet `export-worker`，选择器要求`app=export`及`run-mode In [batch, replay]`。分别把A（`app=export,run-mode=batch,zone=east`）或B（`app=export,mode=batch,zone=east`）写进`spec.template.metadata.labels`，问哪套能通过校验及各自关键字段和值，重贴YAML及空白模板。PC-C7只留下Job创建对象职责待间隔复测；P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
