@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-18，PC-C8通过，PC02确认书面4，合计7／9项。下一题PC-C9核对Job与CronJob的对象职责及并发。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.144及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13–6.14节。
+状态：2026-12-18，PC-C9部分正确，已讲解Job补建时机与CronJob创建对象，接C9-R1辅导后练习。书面4仍为7／9项。观看位置P33，Service／S1暂缓，实际学习时长未知。见4.145及[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.14–6.15节。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1611,9 +1611,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户澄清B未提供`run-mode`的键和值，不满足选择器；理由正确。C8的首答和续答算一次检查。结合C5独立答对的标签失配和收养资格、Q2的标签匹配证据，PC02确认书面4，合计7／9项。无新实操，详见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.13、7.4节。
 - 下一题PC-C9结合Job补建与CronJob的定时触发和`Forbid`，题目见评估报告6.14节。P33／S1暂缓，实际时长未知。
 
+### 4.145 2026-12-18：PC-C9部分正确，讲解两个控制循环
+
+- 14:06正确归给Job控制器，但误以为需要等14:10；14:10正确判定不新建Job，理由把Forbid混成保留旧Pod和跳过新Pod；14:20未识别定时触发创建Job，答Job经kubelet创建Pod。保留正确点及不确定表达。已讲解独立补建、Forbid约束同一CronJob的Job并发，以及CronJob创建Job、Job创建Pod和节点启动容器三个动作。见[评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.14节。
+- PC-C9-R1用两个不同的控制循环暂停场景做讲解后练习，见报告6.15节。书面达标仍为7／9项，PC08／09待补证，无新实操，P33／S1暂缓，实际时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.14节及4.144。PC-C9待答：v1.22.2，`assessment-review`中CronJob `snapshot-export`每10分钟触发、`concurrencyPolicy: Forbid`，14:00已有Job J，`completions: 1`、`parallelism: 1`、`restartPolicy: Never`。14:06唯一Pod失败、J可重试且退避结束，问谁发起补建及是否等定时；14:10 J仍活跃，问是否新建Job及原因；14:20 J已成功且该CronJob无活跃Job，其他调度条件满足，问创建者及对象类型。重贴题设和空白模板。P33／S1暂缓。
+先读[PROGRESS.md](PROGRESS.md)、[第五章评估报告](assessments/2026-12-14-第五章Pod控制器.md)6.15节及4.145。PC-C9-R1待答，v1.22.2、`assessment-review`、CronJob `snapshot-export`每10分钟触发且`Forbid`，既有J的目标成功1、并行1、`Never`。两个独立场景：A为09:03只有CronJob控制器暂停，J的Pod失败且已可重试，问09:10前可否补建及发起者；B为09:10 J早已完成、无其他活跃Job，只暂停Job控制器，问能否创建新Job及发起者、新Job能否在Job控制器恢复前自动创建Pod。重贴题设及空白模板，记辅导后练习。P33／S1暂缓。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
