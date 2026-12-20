@@ -1,6 +1,8 @@
 # K8s 当前计划
 
-当前已经完成集群修复及其网络、DNS、应用访问验收。学习进度更新于 2026-12-14：观看位置 P33。本轮 RB0–RB3 回滚巩固实操及清理已收尾：用户完成操作，助手结合 history、录制日志与实时状态核对 Namespace=k8s-lab-rollback-20261213 已 NotFound，master 清单 APP_VERSION=v1 与统一日志保留，default 原 nginx／Service 正常、NodePort 实测 HTTP 200。健康 v1／修订 6 等旧实验对象仅为历史证据。阶段响应按用户确认、history／模板和助手实时检查分开；默认分支未覆盖及助手补查历史保留，不推定独立等级。master/root 的 history 与手动 lab-record 已配置并验证；实操前提醒确认录制，只给必要题设和验收标准，用户组织命令。主题收尾本地 checkpoint 后交专用同步会话，不将派单当作上传完成。S1 暂缓，后续由用户选择接续 Service；旧 lab-web 故障另记，时长未知。详细证据见 [学习进度](docs/learning/PROGRESS.md)。
+当前已完成集群修复及历史验收，学习导航更新于2026-12-21。本次学习已结束：第五章Pod控制器P22–P32书面9／9项4级；第六章Service的S1–S6已完成，S1／S4／S5／S6书面通过，S2／S3辅导后通过，无遗留待答，实操及Service正式等级另核。视频观看登记仍P33《Service概念原理1》，最新书面练习对应P38外部流量策略的部分，不能视为后续分P逐集已看完。下次优先P36约24:15起的internalTrafficPolicy，按v1.22必要前提继续一次一道书面题。实际学习时长未知；完整进展见[学习进度](docs/learning/PROGRESS.md)及[PENDING.md](docs/learning/PENDING.md)4.170。
+
+2026-12-14历史实操验收：RB0–RB3回滚巩固及清理已收尾，用户完成操作，助手结合history、录制日志和当时实时状态核对实验Namespace k8s-lab-rollback-20261213已NotFound，master清单APP_VERSION=v1及统一日志保留，default原nginx／Service正常、NodePort实测HTTP200。健康v1／修订6及IP仅为历史，不是当前集群状态；默认回滚分支未覆盖、助手补查和代操作边界保留，不推定独立等级。master/root的history及手动lab-record已配置并验证，实际实验前提醒确认录制，只给必要参数和验收标准，用户组织命令；旧lab-web故障另记。Windows结束或明确同步时本地checkpoint后交专用会话上传，不将派单视作GitHub已收到。
 
 ## 1 已完成的工作
 

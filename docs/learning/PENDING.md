@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-19，用户正在学习P33及后续Service内容，S1首答待提交。用户完成B站登录后，助手取得P33–P40的4,101条AI字幕，按章节预读并保存回查时间点。第五章书面评估已收尾，实操评估待补。实际时长未知。见4.152–4.153。
+状态：2026-12-21，用户准备休息，明确结束本次学习并要求更新GitHub。Service的S1–S6均已完成，无遗留待答；S1／S4／S5／S6书面通过，S2／S3辅导后通过，Service正式等级与实操未据此确认。视频观看登记仍P33，最新书面知识点对应P38部分，不混作逐集已看完。下次优先P36后半internalTrafficPolicy。实际时长未知，保存收尾草稿；本地checkpoint后交专用会话上传，远端成功以回执为准。见4.170。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1659,9 +1659,172 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 已更新[Service预习索引](video-notes/P033-P040-Service-预习索引.md)，包含每集时间点、访问入口、转发模式、端口、流量策略、端点及就绪发布。核对v1.22的`internalTrafficPolicy`为beta，区分`externalTrafficPolicy`与课程中v1.26稳定状态；补记WBI工作流。
 - 这是助手预习证据，用户未另行报告已看完分P或提交S1首答，未产生新的实操和等级。实际学习时长未知。
 
+### 4.154 2026-12-20：按一次一道题恢复S1a Service书面检验
+
+- 用户要求重新提供完整题目背景与作答模板，并继续一次一道题。本轮只问S1a，不同时布置S1b；保持原题号及原先A／B／C的标签和就绪条件。没有新答案或等级判断。
+- 题设为Kubernetes v1.22.2纯书面假设，Namespace `service-lab`，一个`ClusterIP` Service，相关配置为`selector: {app: web}`、`publishNotReadyAddresses: false`。配置片段仅用于说明题设，其他Service／应用端口配置和网络均正常，后端与转发信息已完成协调；Pod均在同一命名空间，未处于删除状态。集群内客户端通过此Service发起普通新请求，不考虑旧连接。
+- Pod快照：A标签`app=web`、Ready=True；B标签`app=web`、Ready=False；C标签`app=api`、Ready=True。S1a仅问分别能否成为接收该Service普通新请求的可用后端，以及各自原因；不给判定规则或答案，不要求命令、集群实操或输出。
+- 可复制模板逐项留空：`S1a Service后端选择／我的回答／Pod A能否接收及理由／Pod B能否接收及理由／Pod C能否接收及理由`。作答后再按用户要求反馈与接续；S1b关于替换后的D及入口变化保留原背景，到下一问时重贴。
+- 版本与来源边界：沿用4.151及Service预习索引已按v1.22官方资料核对的基础行为。本轮尝试读取release-1.22的原始／GitHub归档页未成功，已打开现行官方Service页面作补充，不声称重新读取到旧版原文；未连接实际集群或引入新版行为。
+- 当前是Windows学习会话，工作树开始时干净，依据本地记录接续，未联网检查GitHub；本轮只保存学习记录，不逐题checkpoint／派单。P33及后续Service的用户观看位置未进一步确认，助手预习到P40不计用户完成。第五章书面已收尾、实操待补及未知时长保持。
+
+### 4.155 2026-12-21：S1a三项首答正确，接续S1b Pod替换后的访问入口
+
+- 用户S1a原答：A可用，因为app标签符合selector且已经Ready；B不可用，因为不是Ready；C不可用，因为app标签不符合selector。三项判断及理由均正确，本题未提示判定答案，记Service静态后端选择书面通过，不据单题赋正式技能等级或实操等级。
+- 适用背景保持4.154：Kubernetes v1.22.2纯书面假设，Namespace `service-lab`，ClusterIP Service、`selector: {app: web}`、`publishNotReadyAddresses: false`；Pod同命名空间且不在删除中，端口／网络等配置正确，协调已完成。结论限发给此Service的普通新请求。
+- 只续S1b，不重考S1a：原A（app=web且Ready）已被删除，替代Pod D具有不同Pod IP、app=web且Ready=True；B仍app=web／Ready=False，C仍app=api／Ready=True。原Service对象保留、未删除重建，Service配置未改变，相关端口和网络正常，后端信息与转发规则已完成更新。客户端此前在集群内通过该Service的ClusterIP和端口发起普通新请求。
+- 本轮问题：此时可用后端是哪几个Pod及理由？该Service原ClusterIP是否因这次Pod替换改变及理由？客户端是否需要改用D的Pod IP及理由？完整重贴Service相关spec片段、B／C／D表和前提，只给本题参数、不提前解释入口结论；不要求命令、实操或真实输出。
+- S1b模板逐项留空：`S1b Pod替换后的访问入口／我的回答／当前可用后端及理由／Service的ClusterIP是否改变及理由／客户端是否需要改用D的Pod IP及理由`。保留一次一道题，收到S1b后再反馈。
+- 本次仅更新本地PENDING和PROGRESS，未连接集群、未运行实验、未新增已看完分P；既有v1.22官方核对及P33课程背景沿用。第五章书面4级9／9项与实操待补状态保持，实际学习时长未知；S1尚有待答，不因单题通过触发主题收尾、checkpoint或派单。
+
+### 4.156 2026-12-21：S1b入口判断正确，S1书面检验完成
+
+- 用户S1b原答：当前可用后端为D；Service ClusterIP“不需要”改变，理由为Pod IP改变不影响Service ClusterIP；客户端不需要改用D的Pod IP，认为Service会按规则选用可用Pod作为后端。按“是否改变”的题意理解第二栏为“不会改变”，不把回答习惯误判成概念错误。
+- 三项结论正确，入口及后端更新主线正确。当前原Service对象保留且配置未变，Pod替换后仍通过原Service ClusterIP和端口访问。D栏只写D、未单独展开理由；S1a刚刚已独立正确说明同一选择器下标签匹配和Ready两项条件，结合D相同条件复用该证据，反馈补齐D的理由，不机械要求重复作答。S1b首答原文不补写成用户已再次完整解释。
+- 当前完整假设仍为v1.22.2、service-lab、ClusterIP、selector app=web、publishNotReadyAddresses=false；A删除，D为新IP且web／Ready，B为web／NotReady，C为api／Ready，原Service对象未重建、网络／端口正确、后端及转发更新已完成。结论限普通新请求，不据本题保证任意删除重建Service后的地址不变。
+- S1a与S1b整组书面检验完成，暂无未答S1题；这是同一入门场景的两部分，不拆成两次独立检查，不据此赋Service正式技能等级或实操等级。未完成整个Service主题评估，也不将单题完成作为主题收尾同步触发点。
+- 后续优先学习／检验Service端口关系，辨认客户端访问端口、Service后端端口与应用真实监听端口，按用户一次一道题、题设明确和空白模板的偏好继续；本轮只给方向，尚未布置新题，不将建议记成完成或待答。
+- 本轮仅本地保存学习反馈，无SSH、实验或新观看分P；沿用已有v1.22核对与P33背景。第五章书面9／9项4级及实操待补状态不变，实际时长未知，不逐题checkpoint或交上传任务。
+
+### 4.157 2026-12-21：布置S2 Service端口关系书面题
+
+- 用户明确要求继续一道Service端口关系的书面题，提供完整背景和空白模板、一次一道题。沿用S2新题号，S1a／b通过证据保留，不重新问Pod筛选，不引入真实实验。
+- 原始题设为Kubernetes v1.22.2纯书面假设，Namespace `service-lab`，一个ClusterIP Service（10.96.120.10）选择app=web，TCP port=80，数字targetPort=8080。只有一个匹配且Ready的Pod，容器名api、containerPort=8080；应用由自己的启动参数设置，在0.0.0.0:8080监听HTTP，正常GET /version应返回HTTP 200、响应体v1。客户端在集群内、网络及其他配置正常、后端与规则协调完成，三类端口均为本题给定值，不要求运行命令或构造清单。
+- S2只问同一场景的端口对应：当前通过Service访问/version的完整URL；Service转到Pod的哪个端口；若后续只把Pod模板containerPort由8080改为9090，应用启动参数和Service都未改，是否会让应用改听9090、是否会因此使原Service请求失败，分别说明理由。变更后发布已结束、新Pod Ready且Service后端已更新，不考过渡期或Pod IP变化。
+- 用户可复制模板对应四个空栏：`S2 Service端口关系／我的回答／通过Service访问的完整URL／Service转发到Pod的端口／仅改containerPort后，应用是否改听9090及理由／仅改containerPort后，原Service请求是否因此失败及理由`。题设提供Pod端口与Service相关YAML片段，均标为片段；不提前解释字段语义或填写答案。
+- 版本核对沿用此前已核对的v1.22 Service资料与[Service预习索引](video-notes/P033-P040-Service-预习索引.md)3.2节，仅数字targetPort和基础监听语义，不声称重新检查实际集群。S2首答待提交，不据出题确认掌握或等级，不将同一题的子栏拆成多次独立检查。
+- 本轮仅本地记录，无新SSH、实际输出、观看分P或实操等级。第五章书面9／9项4级及实操待补不变，实际时长未知；Service主题继续，不逐题checkpoint／交同步任务。
+
+### 4.158 2026-12-21：S2转发端口正确，讲解URL及containerPort与实际监听
+
+- S2用户首答保留：访问URL写`10.96.120.10/version`并明确“不确定，帮忙再讲解下”；Service转发到Pod端口答8080；认为仅改containerPort为9090会让应用改听9090，因Service未同步改动而无法接收请求，故判断原Service请求会失败。后两栏属于同一端口声明／应用监听概念误区，不扩大成其S1后端选择或第五章整体能力失效。
+- 分项判断：后端8080独立正确，原URL的IP／路径正确但完整HTTP URL缺协议，规范为`http://10.96.120.10:80/version`，也可省略默认80写`http://10.96.120.10/version`。不把未显式写:80另判成错误，也不将主动请求讲解当作已独立掌握完整格式。
+- 已讲解：本题Service的port80决定客户端入口端口，数字targetPort8080决定目标Pod端口；containerPort是端口声明，不会替应用修改启动参数／配置或让进程自动监听。实际监听由应用决定，题设仍为0.0.0.0:8080。只把声明改9090、其他条件不变且新Pod已Ready／后端协调完成，仍走Service:80到Pod:8080，故原题并不会仅因此失败。建议声明与真实监听保持一致；本题结论明确限数字targetPort，不扩张成该字段在所有引用方式下无作用。
+- 来源核对：现行官方[Service端口定义](https://kubernetes.io/docs/concepts/services-networking/service/#port-definitions)、[Pod API的ports字段](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#Container)，及[RFC 9110第4.2.1节](https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.1)。已实际读到Service数字映射示例、Pod API关于未声明端口不阻止监听端口访问的说明、HTTP省略端口默认80的规定。版本v0.22.2的pkg.go.dev链接本轮未取回，沿用项目已有v1.22核对，只用基础字段语义，不声称本轮重新获取旧版API原文或实时检查集群。
+- S2尚未书面通过，给一题S2-R1讲解后复盘，不重复独立考已答对的原题8080。明确更换参数：v1.22.2、service-lab，Service web-svc的ClusterIP仍10.96.120.10、TCP port8088、数字targetPort9090；唯一标签匹配且Ready的Pod，containerPort9090，而应用仍实际监听HTTP 0.0.0.0:8080，GET /version约定200和v1。集群内客户端，Pod不在删除中，其他网络／配置正常、后端与规则更新完成，只有8080有此应用监听。
+- S2-R1完整问题及模板四栏：通过Service访问/version的完整URL；当前能否返回HTTP 200和v1及理由；仅把containerPort改成8080能否修好及理由；保持Service入口8088和应用监听8080不变，应修改的对象／字段／目标值。题面给必要配置，答案留空，一次一道场景题，无命令、实操或假造输出。答案仍待提交，后续即使正确也记讲解后应用，原始错误保留，不与原题子问凑多次独立证据。
+- 本轮仅本地保存，未连接集群、无新实操或观看分P。S1整题通过、第五章书面9／9项4级及实操待补保持，实际学习时长未知。Service主题继续，不逐题checkpoint或交上传任务。
+
+### 4.159 2026-12-21：S2-R1正确，Service端口关系辅导后复盘通过
+
+- 用户复盘答出完整URL `http://10.96.120.10:8088/version`；当前不能得到HTTP 200与v1，因为Service targetPort为9090、实际应用监听8080；仅将containerPort改成8080不能修通，指出声明不改变应用监听或本题Service转发；修改Service的targetPort为8080，并主动建议把后端容器containerPort也由9090同步为8080方便维护。四项结论及应用／转发分工正确。
+- 用户把containerPort称为“声明pod的监控端口的信息”，上下文已明确其不会改变进程监听，按术语规范补充“容器端口声明”，不把措辞扩大为仍不懂整体端口关系或要求重复作答。具体监控／健康探测另有探针配置，本题没有重新评估旧探针知识。
+- 技术范围仍限v1.22.2题设：Service web-svc的入口8088保持不变，数字targetPort由9090改8080，应用实际8080不变；targetPort修改是恢复该转发路径的关键，containerPort同步是维护一致性。用户“修改声明不影响Service转发”的判断接受于本题数字targetPort前提，不扩张成所有命名引用场景的结论。
+- S2端口关系记讲解后复盘通过，无遗留S2待答。保留4.158的首次URL不确定和声明／监听误区及直接讲解帮助；复盘各小问合一次辅导后应用，不冒充首次无提示正确，不直接确认Service整项4级。此前S1a／b的独立正确证据保持，不重新出同题。
+- 下一步可学习／检验Service名称与DNS访问，将已理解的Service IP入口连接到名称入口；本轮仅作建议，未布置新题或记待答，仍按用户一次一道题、完整背景及空白模板的方式接续。
+- 本轮仅本地保存，无新集群连接、命令、运行结果、已看完分P或实操等级；沿用4.158的官方基础语义核对。第五章书面9／9项4级与实操待补不变，实际学习时长未知。端口单题完成不代表整个Service主题收尾，不触发逐题checkpoint／派单。
+
+### 4.160 2026-12-21：布置S3 Service名称与DNS访问书面题
+
+- 用户明确要求一道Service名称与DNS访问的书面题，完整背景和空白模板，一次一道题。本轮只出S3场景，S1后端／入口与S2-R1端口关系通过及帮助程度保留，不重做已通过题。
+- 题设为Kubernetes v1.22.2纯书面假设，集群域名cluster.local；普通ClusterIP Service web-svc在service-lab，ClusterIP=10.96.120.10，TCP port8088、数字targetPort8080。后端匹配且Ready，应用HTTP监听0.0.0.0:8080，GET /version正常应返回HTTP 200与响应体v1，后端及转发更新完成。
+- 两个客户端都是集群内普通Linux Pod：client-a在service-lab，client-b在client-lab；使用dnsPolicy ClusterFirst及默认DNS搜索配置，DNS组件、网络和应用正常。client-lab没有同名web-svc Service，无自定义hosts或额外DNS别名；命名空间之间允许本题网络访问。两者都尝试URL `http://web-svc:8088/version`，不提供命名空间展开规则或完整DNS名称标准答案。
+- 只问同一场景：client-a与client-b分别能否通过该短名称URL访问目标Service并得到200／v1，各说明理由；为client-b写一个包含集群域名的完整Service DNS名称URL；该完整DNS名称的IPv4地址解析结果是什么。前两项分列四栏模板，最后不追加DNS成功能否保证业务等新场景。
+- 可复制四栏模板：`S3 Service名称与DNS访问／我的回答／client-a使用短名称能否访问及理由／client-b使用短名称能否访问及理由／client-b使用完整Service DNS名称的URL／该完整DNS名称解析到的IPv4地址`。题设给出必要参数与客户端命名空间表；不提供待练命令或真实运行输出，允许不确定。
+- 来源：本轮已读取现行[官方DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)，核对Namespaces of Services、A/AAAA records和默认搜索配置；版本基础同时复用项目已有v1.22 Service／DNS核对，不引入Headless、ExternalName、SRV或平台差异行为。未声称本轮重新取回release-1.22原文或检查真实集群。最终题面仅列假设和问题，不提前给答案。
+- S3首答待提交，不因出题确认掌握或正式等级；本轮只本地保存，无SSH、实操、新观看分P或时长证据，沿用一次一道题偏好。第五章书面9／9项4级及实操待补不变，不逐题checkpoint／交同步任务。
+
+### 4.161 2026-12-21：S3部分正确，讲解DNS命名空间范围、完整名称及请求方向
+
+- 用户首答保留：client-a能用短名称访问，理由有同命名空间，但写成请求“被service转发到client-a中”；client-b不能用短名访问，因为client-lab无web-svc，也无hosts／DNS别名，并追问与Service命名空间不一致是否也是原因；完整DNS URL答不知道、猜与cluster.local有关；IPv4地址答10.96.120.10。
+- 判断：两客户端短名访问结果及DNS对应ClusterIP的结果正确。client-a同命名空间依据正确，但请求方向表述需修正；完整名称是新缺口，不据不确定判已掌握。S3暂未整题书面通过，不推翻S1与S2已有通过或调整第五章等级。
+- 用户问题与解答：默认短名web-svc按客户端所在命名空间查找；client-b在client-lab，此处无同名Service，所以此短名不能定位service-lab中的目标。命名空间不同会影响短名解析，但不自动阻止网络通信；题设允许跨命名空间访问，使用带目标命名空间或完整Service DNS名称即可。完整格式为Service名.命名空间.svc.集群域名；原题URL为`http://web-svc.service-lab.svc.cluster.local:8088/version`，跨命名空间还可用较短的web-svc.service-lab形式。普通ClusterIP Service的DNS A记录指向10.96.120.10，用户该项本来已答对，不另重考。
+- 请求方向补充：client-a是发起请求的客户端，按题设路径为client-a到Service入口10.96.120.10:8088，再到后端Pod的8080，并非把请求转回client-a。原答中的角色表述保留，后续核清，不扩大为其所有控制器或Service关系不懂。
+- 来源：沿用项目已核对v1.22的基础DNS行为，本轮重新打开[官方DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)，对应Namespaces of Services及A/AAAA records；不声称重新取得旧版归档或连接真实集群。以上明确为直接讲解，不能反填为用户首次独立解释。
+- 只布置S3-R1讲解后复盘并明确参数更换：v1.22.2、cluster.local；Service orders-api在backend命名空间，普通ClusterIP=10.96.130.20、port8088、targetPort8080。唯一匹配Ready后端Pod名orders-api-p1，应用HTTP8080/version正常返回200及v1。客户端client-x是frontend中的普通Linux Pod，ClusterFirst默认搜索，frontend无orders-api Service，无自定义hosts／别名，DNS／网络正常、允许跨命名空间访问、后端协调已完成。
+- S3-R1只问完整Service DNS URL、名称中命名空间取自哪个对象及理由、用client-x／Service orders-api／后端orders-api-p1写请求方向。三栏空白模板题号保持S3-R1，不再问已正确的DNS IPv4结果，不要求命令、实际输出或新服务类型。答案待提交；讲解后即使正确也不算首次无提示正确，整个场景仅计一次辅导应用。
+- 本轮只本地保存，无SSH、实操、新观看分P或实际时长证据。S1书面通过、S2辅导后通过、第五章书面9／9项4级与实操待补保持；Service主题继续，不逐题checkpoint／派单。
+
+### 4.162 2026-12-21：S3-R1正确，完整DNS名称及客户端方向复盘通过
+
+- 用户明确澄清，原先把客户端写成后端是审题不仔细。本次复盘完整URL为`http://orders-api.backend.svc.cluster.local:8088/version`；命名空间取Service的backend，理由是客户端默认先按自己的命名空间解析，需明确目标Service命名空间；请求方向写client-x到orders-api Service到后端Pod orders-api-p1。三项核心正确，完整DNS名称与客户端／后端角色已讲解后验证，不保留为当前未解决卡点。
+- 对“先找客户端命名空间内的DNS”的措辞作规范：默认搜索配置将短名称按客户端所在命名空间补全，再向集群DNS查询；完整名称明确目标Service所在命名空间。接受其正确意图，不凭该用语推断用户认为每个命名空间都运行独立DNS服务器，不因此要求重答。URL中的聊天转义和方向符号按意图接受，不当作真实命令语法错误。
+- S3记讲解后复盘通过，无遗留S3待答；保留4.161原首答正确的短名结果及ClusterIP、不会完整URL和直接讲解帮助，复盘各栏合一次辅导后应用，不冒充首次无提示正确，不直接确认Service正式独立等级。用户已澄清的审题／角色问题不再机械重测，先前S1与S2通过事实继续有效。
+- 后续可用DNS能解析但HTTP访问失败的Service综合场景连接运维排障；本轮仅建议，未布置新题、不记待答。用户选择继续时仍一次一道题，明确完整版本、对象、配置、已有证据、验收要求和空白模板，不提供待练操作命令。
+- 本轮只本地保存，无新浏览、SSH、集群实操、观看完成分P或实际时长；基础DNS语义沿用4.161核对。第五章书面9／9项4级与实操待补保持，Service主题未整章评估或收尾，不逐题checkpoint／交同步任务。
+
+### 4.163 2026-12-21：布置S4 DNS能解析但HTTP访问失败的Service综合书面题
+
+- 用户明确要求继续一道综合排障书面题，完整背景和空白模板、一次一道题。本轮只出S4，不重考S1–S3原题，不开始真实集群实验；首答待提交，不预判根因或等级。
+- 完整题设为v1.22.2纯书面假设、cluster.local，客户端为frontend中的Linux Pod client-x。Service inventory-api在backend，普通ClusterIP=10.96.140.30、TCP port8088、数字targetPort8080、selector app=inventory-api、publishNotReadyAddresses=false。相关配置以YAML提供，客户端使用完整名称URL `http://inventory-api.backend.svc.cluster.local:8088/version`。
+- 唯一业务Pod为backend中的inventory-api-p1，实际标签app=inventory，Pod IP10.244.1.60，Ready=True，应用HTTP监听0.0.0.0:8080，正常GET /version应返回HTTP 200、响应体v1。题设要求保持Pod标签、应用监听和客户端URL不变后给修复方案。
+- 同一客户端同一稳定时段的已收集证据：完整DNS名称的IPv4解析为10.96.140.30；经完整DNS URL或经`http://10.96.140.30:8088/version`均连接失败、未收到HTTP响应；直接访问`http://10.244.1.60:8080/version`返回200／v1；该Service当前实际可用后端地址列表为空。用“可用后端IP:端口清单”解释题设证据，不要求记忆尚未确认学完的Endpoints／EndpointSlice资源名或命令。
+- 其他前提：无发布过渡、Pod不在删除中，集群DNS及Pod间网络正常、无网络策略／防火墙阻断，控制器与Service转发组件正常，相关状态和规则已完成更新，没有额外隐藏故障。所有数据均为题设，不是实查结果。
+- 问题仅此场景四项：DNS成功确认什么及不足以确认什么；直接故障根因及至少两条支持证据；保持Pod标签／监听／客户端URL不变时应改的对象字段及目标值；修复后对Service可用后端清单、原DNS URL的HTTP状态码及响应体如何验收。五栏模板依次为空：DNS证据边界、根因及证据、修改对象字段值、后端清单预期、HTTP状态码及响应体预期。不提前给出修复字段／值，不要求命令或真实输出。
+- 来源核对：本轮读取[官方Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/)的Service配置、后端集合与标签选择检查段，以及[Service定义](https://kubernetes.io/docs/concepts/services-networking/service/#defining-a-service)。基础行为沿用项目已有v1.22核对，使用通用可用后端清单而非新版专属字段，不声称本轮重新取得旧版原文；不假定具体kube-proxy模式，不把无后端固定描述成某种唯一HTTP码或连接错误文本。
+- 本轮仅本地保存，无SSH、实际命令、运行结果、新观看分P或时长证据。S1书面通过、S2／S3讲解后复盘通过和原答帮助保留；第五章书面9／9项4级及实操待补不变。Service主题继续，不逐题checkpoint／派单。
+
+### 4.164 2026-12-21：S4诊断与修复正确，仅补后端清单验收
+
+- 用户首答指出完整Service DNS解析正常，直连Pod的HTTP 200／v1表明该应用路径工作，但不能由此证明经Service的HTTP业务可用；结合Service可用后端为空及直连ClusterIP失败，把问题范围定位在Service到后端的关联／转发环节。随后在修复栏明确Service selector的app=inventory-api与Pod app=inventory不匹配，应把Service selector.app改为inventory。根因及至少两条支持证据已体现在不同栏和补充段落中，合并阅读接受，不因未单列“故障根因”标题判未答。
+- 用户在“修复后Service可用后端预期”栏粘贴完整修正Service YAML：backend/inventory-api，ClusterIP10.96.140.30、selector app=inventory、publishNotReadyAddresses=false、TCP port8088／targetPort8080，其余正确保留。该配置修正本身正确，但此栏尚未给出预期的实际可用后端IP:端口。原DNS URL的HTTP验收已正确写HTTP 200及响应体v1，不重新要求该项。
+- 本轮反馈保留已通过的DNS证据边界、选择器根因／证据、配置修复及HTTP验收。只解释“后端清单验收”应填写选中的后端地址与端口，未提前给出具体IP:端口组合；不把未填写验收结果扩大为根因不懂、修复失败或实操未执行。
+- 仅续S4第4问的后端清单，完整重贴修复后假设：Kubernetes v1.22.2，Service inventory-api在backend，ClusterIP10.96.140.30、port8088、数字targetPort8080、selector已为app=inventory、publishNotReadyAddresses=false；唯一业务Pod inventory-api-p1同在backend，标签app=inventory、IP10.244.1.60、Ready=True、未处于删除中，应用监听0.0.0.0:8080。无其他匹配Pod、网络正常，相关后端与转发更新已完成。
+- 续问只收一项：此时该Service的可用后端清单应出现哪一条IP:端口？空白模板为“S4第4问续答：后端清单验收／我的回答／修复后Service可用后端（IP:端口）”。不重贴整道诊断题或要求重答其他已正确项；此为同一S4的窄范围澄清，不另计独立检查，也不冒充已明确写出后端结果。S4整题暂未确认通过，只有此一待答。
+- 本轮沿用4.163已核对的基础Service语义，无新浏览、SSH、实际配置应用或运行结果；用户所写YAML是书面方案，不认定真实集群已修好。S1书面通过、S2／S3辅导后通过、第五章书面9／9项4级及实操待补保持。无新观看分P，实际学习时长未知，只本地保存、不逐题checkpoint／派单。
+
+### 4.165 2026-12-21：S4后端验收续答正确，综合书面题通过
+
+- 用户仅补S4第4问后端清单：`10.244.1.60:8080`，正确对应题设唯一匹配Ready Pod的IP和Service数字targetPort。此次已给出后端验收预期，不再列作待答，不要求重复整题。
+- S4完成情况：首答已正确说明DNS解析成功的证据边界，结合Pod直连正常、Service无后端及selector／Pod标签错配定位根因，修正Service selector.app=inventory，给出原DNS URL的HTTP200／v1验收；本次补齐修复后可用后端IP:端口。S4综合书面题通过，没有真实集群操作或实际修复验收结果。
+- 帮助和独立性：首答误把正确修正YAML填进后端预期栏的事实保留。4.164仅重述必要背景、澄清栏位应填IP:端口，未提供具体组合；当前续答不另算第二次独立检查，整个S4仍只算同一场景。S2／S3直接讲解后的正确仍按辅导后通过保存，不据本题升级整个Service正式等级。
+- 下一步可比较ClusterIP与NodePort访问入口，把现有集群内访问理解连接到集群外访问；本轮仅作建议，未出新题或记待答。用户选择继续时仍一次一道题，给完整版本／配置／网络可达性前提及空白模板，不主动提供待练操作命令。
+- 本轮仅本地保存，沿用已核对v1.22基础语义，无新浏览、SSH、实操或观看完成分P，实际学习时长未知。S1及S2／S3通过事实、第五章书面9／9项4级与实操待补保持；S4单场景完成不是整个Service主题收尾，不触发逐题checkpoint／派单。
+
+### 4.166 2026-12-21：布置S5 ClusterIP与NodePort访问入口比较
+
+- 用户明确要求一道比较ClusterIP与NodePort入口的书面题，完整背景和空白模板，一次一道题。本轮只出S5同一应用场景；首答待提交，不预判新类型掌握、正式等级或实操达标。
+- 书面假设Kubernetes v1.22.2，Namespace service-lab，两Service同时存在、选择同一组app=web Pod：web-internal类型ClusterIP，ClusterIP10.96.150.10、TCP port8088／targetPort8080；web-nodeport类型NodePort，ClusterIP10.96.150.20、TCP port8088／targetPort8080、nodePort30088、externalTrafficPolicy=Cluster。配置以表格给出，NodePort字段在ClusterIP类型中为未配置，不将“无”当有效YAML值。
+- 唯一业务Pod web-p1在node1，标签匹配且Ready，HTTP实际监听0.0.0.0:8080，正常GET /version应返回HTTP200和v1。node1地址192.168.169.4、node2地址192.168.169.5，两节点Ready；NodePort转发规则覆盖这两个地址且已更新，不要求解释底层规则或本地套接字监听，不声称真实节点当前状态。
+- 客户端client-in为集群内普通Pod，可访问Service和Pod网络；client-out为集群外Windows电脑，可到达两个Node IP且TCP30088放行，但没有到Service网段10.96.0.0/12或Pod网段10.244.0.0/16的路由。无额外代理／VPN／端口转发入口；相关Service、后端及转发组件正常、配置已收敛，无隐藏故障。题设显式区分外部网络可达性，不泛化成任何外部主机都绝对不能访问ClusterIP。
+- S5只问三个比较点，模板分四栏：client-in分别能否通过web-internal和web-nodeport各自的ClusterIP访问/version，能则写完整URL、不能则说明原因；client-out能否直接使用这两个ClusterIP及8088端口访问并说明理由；client-out经NodePort访问应选哪个Service并写一个可用URL，说明地址／端口依据。外部NodePort URL任取一个题设可达节点，不强迫额外作答无本地Pod节点的策略细节。
+- 空白模板为“S5 ClusterIP与NodePort访问入口／我的回答／集群内访问web-internal的判断与URL或理由／集群内访问web-nodeport的判断与URL或理由／集群外直接访问两个ClusterIP能否成功及理由／集群外经NodePort访问的Service、URL及依据”。不提供标准URL或端口映射答案，不要求命令、实际操作或虚构输出。
+- 本轮已核对现行[官方Service类型](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)、[NodePort](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport)的基础入口行为；v1.22基础结合项目既有版本核对。只使用固定有效nodePort及显式地址／路由／Cluster策略条件，不套用新版NodePort端口分段、nftables或localhost默认行为；未声称本轮重新读取旧版归档或实际检查集群。
+- 本轮仅本地保存，无SSH、新实操、观看完成分P或实际时长证据。S1与S4书面通过、S2／S3辅导后通过的原答与帮助保留；第五章书面9／9项4级及实操待补不变，Service主题继续，不逐题checkpoint／派单。
+
+### 4.167 2026-12-21：S5入口判断及URL首答正确，规范路由和三类端口表述
+
+- 用户首答：client-in可用`http://10.96.150.10:8088/version`访问web-internal，也可用`http://10.96.150.20:8088/version`访问web-nodeport；client-out不能直连两个ClusterIP，指出其没有到Service／Pod网段的路由；外部应选web-nodeport，因为配置了nodePort，给出`http://192.168.169.4:30088/version`，认为请求通过节点NodePort转发到后端Pod。四项结论、三个URL及主要依据均正确，S5书面通过，不要求重答。
+- 路由措辞补充：用户先写“Pod网段与集群外网段不一致”，随后已明确缺少Service／Pod网段路由。接受正确的路由依据，不将笼统前句扩大为确信其认为一切跨网段必然不通；说明能否跨网段访问取决于路由与访问条件。就直连ClusterIP而言，本题缺到10.96.0.0/12的路由是关键，缺Pod网段路由属于另一个给定事实，不混为ClusterIP所在网段。
+- 端口称谓补充：用户写“该NodePort的service的30088端口”按Service配置的nodePort理解。更清楚写为nodePort30088是Node IP上的访问入口、Service port仍8088、数字targetPort及应用监听为8080；本题外部路径可表述为client-out到192.168.169.4:30088再到匹配Ready Pod的8080。答后补充不反填为用户原文已完整区分字段，也不因简写否定其正确入口与URL。
+- 本题按原条件v1.22.2、service-lab、两个Service、externalTrafficPolicy=Cluster及NodePort规则覆盖节点地址判断。此为同一S5场景的四栏，不拆多次独立检查，不因单题通过确认整个Service正式4级。NodePort有ClusterIP且集群内仍能访问的结论保留，未要求额外回答node2或不存在本地后端时的策略分支。
+- 下一步可学习／比较NodePort的externalTrafficPolicy Cluster与Local，联系访问节点有无本地可用后端时的转发；本轮仅建议，尚未布置新题、不记待答。继续时按用户一次一道题，给完整版本、节点分布、网络前提及空白模板，不主动提供待练命令。
+- 本轮仅本地保存，沿用4.166已核对基础Service语义，无新浏览、SSH、实际运行结果、实操等级或观看完成分P；实际学习时长未知。S1／S4通过、S2／S3辅导后通过及第五章书面9／9项4级、实操待补保持。Service主题继续，不逐题checkpoint／派单。
+
+### 4.168 2026-12-21：布置S6 NodePort的Cluster与Local外部流量策略比较
+
+- 用户明确选择一道externalTrafficPolicy Cluster／Local比较题，要求完整背景和空白模板，一次一道题。S6为同一Service先后两个稳定策略状态，不同时创建使用相同nodePort的两Service；仅出此场景，不预判首答或正式等级。
+- 完整题设为Kubernetes v1.22.2纯书面假设，Namespace service-lab，Service web-nodeport类型NodePort、ClusterIP10.96.150.20、selector app=web、TCP port8088／数字targetPort8080／nodePort30088。阶段A externalTrafficPolicy=Cluster；阶段B只改为Local，其余配置及Pod分布不变，分别在更新收敛后分析。
+- 节点node1地址192.168.169.4、node2地址192.168.169.5，均Ready且未删除。该Service全群只有一个匹配且Ready的业务后端Pod web-p1，在node1，Pod IP10.244.1.70，应用HTTP实际监听0.0.0.0:8080，GET /version正常返回HTTP200与响应体v1。node2没有该Service的任何后端；无Pod终止、迁移、发布过渡或其他隐藏端点。
+- 外部Windows客户端client-out可直接到达两Node IP，TCP30088均放行，NodePort地址范围包含两节点IP；节点间／Pod网络和应用均正常，控制器及转发组件正常，各阶段相关规则已更新。没有前置负载均衡或代理替换访问节点，也没有故障／状态过渡。只分析来自集群外、直接发往节点地址的普通新HTTP请求。
+- 每阶段都分别请求`http://192.168.169.4:30088/version`和`http://192.168.169.5:30088/version`。问四种情况能否得到HTTP200／v1及理由，成功时写实际处理请求的Pod；Local访问node2时额外明确是否会转到node1的web-p1，合在该栏，不另出一道题。题面不给Cluster／Local作用范围的标准定义或结果，不考具体错误码、源IP或内部流量策略。
+- 四栏空白模板为“S6 NodePort外部流量策略／我的回答／Cluster访问node1的结果、处理Pod及理由／Cluster访问node2的结果、处理Pod及理由／Local访问node1的结果、处理Pod及理由／Local访问node2的结果、是否转到node1及理由”。成功判据明确200及v1，失败不强填不存在的处理Pod或特定HTTP状态，不要求命令／实操输出。
+- 本轮已读取[官方External traffic policy](https://kubernetes.io/docs/reference/networking/virtual-ips/#external-traffic-policy)与[Using Source IP](https://kubernetes.io/docs/tutorials/services/source-ip/)，核对外部NodePort的基础Cluster／Local后端选择及无本地端点行为。基础版本结合项目已有v1.22核对，明确无终止后端、避免新版ProxyTerminatingEndpoints等分支，不套用internalTrafficPolicy或trafficDistribution，不声称重读旧版归档或实际检查集群。
+- 首答待提交，仅本地记录，无SSH、实操、新观看分P或时长证据；S1／S4／S5书面通过、S2／S3辅导后通过及第五章书面9／9项4级、实操待补保持。Service主题继续，不逐题checkpoint／派单。
+
+### 4.169 2026-12-21：S6四种结果及理由首答正确，外部流量策略书面通过
+
+- 用户首答：Cluster访问node1返回HTTP200／v1，因为本节点有web-p1；Cluster访问node2也返回200／v1，由web-p1处理，因为Cluster允许跨节点转到node1的可用Pod；Local访问node1返回200／v1，因为有本地web-p1；Local访问node2不能成功，因为本节点无可用后端，Local限制只能在本地节点处理、不再转向node1。四项结论和关键理由正确，S6书面通过，不要求重答。
+- 成功处理者按题设唯一后端均为web-p1，用户在node1两栏已明确提及该Pod。其Cluster/node1的本地后端理由适用于唯一后端场景，不凭此推断其认为Cluster一定优先本地；本轮未出多后端场景或要求该额外断言。
+- 核心已验证：Cluster可选择跨节点的可用后端；Local下收到外部NodePort请求的节点没有本地可用后端时，不会退回Cluster范围寻找远端Pod。反馈补充“本地”以接收该请求的节点为准，题设无终止后端／过渡状态；不混同Windows客户端本机或internalTrafficPolicy，不新增源IP等未考结论。
+- 独立性边界：S6为已知基础上的未给当前题答案的新场景首答，四栏属于同一比较题，不拆四次独立检查。沿用S1／S4／S5书面通过、S2／S3辅导后通过与原始帮助记录，不据单题确认Service整项正式4级或实操达标。
+- 后续可学习internalTrafficPolicy，连接集群内流量的后端选择；本轮仅建议，尚未布置新题或记待答。若用户选择继续，再按实际v1.22版本说明字段阶段和必要前提，给完整场景及空白模板、一次一道题，不提供待练操作命令。
+- 本轮仅本地保存，沿用4.168官方基础语义核对，无新浏览、SSH、实操、运行结果、观看完成分P或实际时长证据。第五章书面9／9项4级及实操待补不变，Service主题继续，不逐题checkpoint／派单。
+
+### 4.170 2026-12-21：用户结束学习，核对具体课程位置并请求GitHub更新
+
+- 用户表示稍后睡觉，要求查看当前学习进展、明确对应哪一集，并把当前项目提交到GitHub。本次停止出题，保存结束草稿，无遗留待答；不据学习会话结束判断整个Service主题已完成或正式达标。
+- 课程位置核对：最后明确登记的观看位置是P33《Service概念原理1》，12月19日只补充正在学习P33及后续Service、未确认新的已看完分P。最新S6书面题是NodePort externalTrafficPolicy Cluster／Local，对应P38《Service工作原理及使用4》中约04:46起的内容。因此区分“视频观看登记P33”和“书面知识练习已涉及P38部分”，不能把助手P33–P40预读或某知识点通过记为P34–P38逐集观看／掌握。
+- 本阶段书面证据：S1后端选择与Pod替换后入口通过；S2端口关系及S3 Service DNS经讲解后复盘通过；S4利用DNS／直连Pod／Service后端证据定位selector错配、给出修复并补齐后端与HTTP验收；S5正确区分ClusterIP／NodePort及路由条件；S6正确判断外部Cluster／Local的四种结果。具体首答、纠正、帮助和窄范围续答见4.154–4.169，不把辅导后正确当首次独立正确，也不把同一故事多个填写栏凑次数。
+- 当前第五章Pod控制器P22–P32书面仍为9／9项4级（12月18日报告7.4节），实操等级继续单独补证／未评估；本轮没有新增集群操作或实操验收，不把假设YAML与输出当真实运行结果。Service尚未进行正式整章评估，不因六题完成赋整体等级。
+- 下次优先接internalTrafficPolicy，课程对应P36《Service工作原理及使用2》约24:15起，与已通过的外部策略连接；这部分尚未出题／验证。按v1.22实际版本说明beta阶段与必要前提，继续完整背景、空白模板、一次一道题。后续可间隔抽查此前辅导过的端口／DNS应用；待用户选择再出题，不恢复已通过题为未答。
+- 实际学习时长未知，不用消息间隔或课程时长推算；按PENDING收尾草稿和PROGRESS保存，本次不新建推定达到半小时的正式记录。没有新观看完成分P、答案或等级变化。
+- 一致性维护：评估目录README仍停留12月17日3／9与C3b待答的旧摘要，与12月18日最终报告不一致，已按报告7.4节更正为书面9／9项4级；PLAN当前入口中12月14日的S1暂缓已过时，更新当前学习起点并保留旧回滚／清理的历史事实。仅修正索引／导航，不更改报告历史首答或重新定级。
+- GitHub请求按Windows既有授权执行：保存及检查后本地checkpoint，以完整提交SHA派给注册“GitHub 同步”会话publish，最多5次网络尝试，不在学习会话等待网络。不把本地保存／提交／交接当作远端上传完成；当前尚无本次远端成功回执，不承诺休眠或关机后继续。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.151–4.153。P33–P40字幕已有预读与时间点，按用户实际观看位置继续讲解。接S1首答时重贴原v1.22.2、`service-lab`的ClusterIP Service与选择器、未就绪地址前提及A／B／C和替换后的D，附S1a／b空白模板。第五章书面评估见[最终技能图](assessments/2026-12-14-第五章Pod控制器.md)，实操待补。
+先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.170。用户2026-12-21结束学习休息，S1–S6已完成、无遗留待答；S1／S4／S5／S6书面通过，S2／S3辅导后通过，原答与帮助程度保留，不重复已通过题或据此赋Service正式等级。观看登记仍P33，最新练习只对应P38外部流量策略的部分，不等于后续视频逐集完成。下次优先P36约24:15起internalTrafficPolicy，尚未布置／验证；核v1.22 beta前提，完整给题及模板、一次一道题。第五章书面9／9项4级及实操待补保持，无新实操，实际时长未知；本次按用户要求checkpoint交专用会话上传，远端成功以回执为准。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
