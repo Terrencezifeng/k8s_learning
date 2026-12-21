@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，S7 `internalTrafficPolicy` 四项书面判断首答正确，S1–S7均已作答。课程观看位置P41《存储分类》，下次可接P39的Service与端点，见4.173。命令行 `--dry-run` 问答见4.172。
+状态：2026-12-22，用户报告视频已看到P50《volume 2》。继续Service书面检验，S8手工端点关联待首答，详见4.174。S1–S7均已作答，S7首答通过，见4.173。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1842,9 +1842,16 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 反馈：`Cluster` 的候选是整个Service的就绪端点，题中唯一可用后端是`web-p1`，因此两节点都由它处理；不将client-1的本节点理由推成其主张Cluster优先本地。`Local`把范围限制到客户端所在节点；node2虽有匹配Pod，仍缺本地就绪端点，不能退回跨节点选择。沿用4.171的v1.22.2题设、已启用特性、未发布未就绪地址及稳定状态，仅判断新请求，未观察实际失败形式。
 - 记录为同一道S7场景的书面首答通过，重贴原题时未给判定提示。S1–S7均已作答，S2／S3辅导后通过的记录保留；Service整体等级与实操仍待核。观看位置仍P41，时长未知，无新增实操。下一步建议P39端点关联，对照Service总体端点与单节点可用后端；尚未布置新题。
 
+### 4.174 2026-12-22：观看位置到P50，接S8手工端点关联
+
+- 用户报告视频已看到第七章P50《volume 2》，同意续Service书面检验。记录观看位置，尚无存储书面作答或实操证据。S1–S7既有正确表现及帮助记录保留。
+- S8对应P39手工Endpoints片段，EndpointSlice是同版本官方补充。v1.22.2书面假设：`service-lab`中的ClusterIP Service `legacy-web`省略selector，ClusterIP `10.96.170.20`，TCP端口名`http`，`port: 8088`、`targetPort: 8080`。集群内客户端访问`http://10.96.170.20:8088/version`，集群可达的外部HTTP后端为`192.0.2.40:8080`，正常响应HTTP 200和`legacy-v1`。题设中的EndpointSlice及镜像控制器启用并工作正常，配置已收敛。
+- 分两个独立场景。A只有`v1` Endpoints `default/legacy-web`，地址在`subsets.addresses`，端口名`http`。B只有`discovery.k8s.io/v1` EndpointSlice `service-lab/legacy-web-v4`，`addressType: IPv4`，标签`kubernetes.io/service-name: legacy-web`，端点`ready: true`，同一地址及端口名。分别判断能否得到HTTP 200／`legacy-v1`并解释关联条件；A若不能则写正确的Endpoints名称／命名空间。题末逐项附空白模板，不要求操作或实测结果。
+- 依据：[P39回查点](video-notes/P033-P040-Service-预习索引.md)及已核对的[v1.22 Service](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/service.md#services-without-selectors)和[v1.22 EndpointSlice](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#ownership)。S8待首答，Service整章等级、实操和实际时长尚无新增证据。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.173。用户已看到P41；S7书面通过，S1–S7均无待答。下一步可接P39的Service与Endpoints／EndpointSlice，了解选择器、后端地址清单和流量策略的关系。按用户选择一次一道题，附必要题设与空白模板。第五章书面9／9项4级与实操待补保持。
+先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.174。视频位置P50，Service S8待首答，按独立场景重贴无selector的Service、两种端点资源、关联字段及HTTP判据，附空白模板。第五章书面9／9项4级与实操待补保持。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
