@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-21，用户准备休息，明确结束本次学习并要求更新GitHub。Service的S1–S6均已完成，无遗留待答；S1／S4／S5／S6书面通过，S2／S3辅导后通过，Service正式等级与实操未据此确认。视频观看登记仍P33，最新书面知识点对应P38部分，不混作逐集已看完。下次优先P36后半internalTrafficPolicy。实际时长未知，保存收尾草稿；本地checkpoint后交专用会话上传，远端成功以回执为准。见4.170。
+状态：2026-12-21，用户报告视频已看到P41《存储分类》，继续Service书面检验。S7 `internalTrafficPolicy`待首答。已回查R2、Q1、S1a就绪探针和后端就绪的书面证据。Service正式等级、实操与实际学习时长未新增，见4.171。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1822,9 +1822,16 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 一致性维护：评估目录README仍停留12月17日3／9与C3b待答的旧摘要，与12月18日最终报告不一致，已按报告7.4节更正为书面9／9项4级；PLAN当前入口中12月14日的S1暂缓已过时，更新当前学习起点并保留旧回滚／清理的历史事实。仅修正索引／导航，不更改报告历史首答或重新定级。
 - GitHub请求按Windows既有授权执行：保存及检查后本地checkpoint，以完整提交SHA派给注册“GitHub 同步”会话publish，最多5次网络尝试，不在学习会话等待网络。不把本地保存／提交／交接当作远端上传完成；当前尚无本次远端成功回执，不承诺休眠或关机后继续。
 
+### 4.171 2026-12-21：观看位置到P41，回查就绪探针并接S7
+
+- 用户报告当前已看到P41《第七章.k8s存储-存储分类》，同意继续上一轮建议的Service检验。只更新观看位置，不推定P41已看完或存储已通过。P41分集标题按B站已核对的分集元数据记录。
+- 用户问以前是否考过就绪探针。查得11月4日R2b／c辅导后书面通过：readiness失败达阈值不直接重启，停止接该Service的普通新流量，恢复Ready后可重新接流量；11月10日Q1a／b正确推演连续失败与成功阈值；12月21日S1a首答正确排除标签匹配但未就绪的后端。见4.30、4.38和4.155。历史正确证据保留，无本轮探针实验证据；如以后复习，可换新场景。
+- S7是P36约24:15起的内部流量策略书面题。Kubernetes v1.22.2，`internalTrafficPolicy`为beta，题设明确`ServiceInternalTrafficPolicy`已启用。`service-lab`中的ClusterIP Service `web-internal` 为 `10.96.160.20:8088`，目标端口8080，选择`app=web`，`publishNotReadyAddresses: false`。唯一两个匹配Pod为node1的Ready `web-p1`及node2的未就绪 `web-p2`，应用的正常`GET /version`为HTTP 200和v1。客户端`client-1`在node1，`client-2`在node2，均从集群内向 `http://10.96.160.20:8088/version`发起普通新请求。网络、组件、端口正常，Pod位置与状态不变，规则和端点已收敛，无其他后端或终止中的Pod。
+- 比较同一Service先后设置`internalTrafficPolicy: Cluster`和`Local`两种状态。针对每个客户端分别写能否收到HTTP 200及v1、成功时的处理Pod、以及理由，四栏空白模板。只给题设，首答待提交。v1.22 beta及策略规则沿用已核对的[v1.22 Service说明](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/service.md#internal-traffic-policy)与[v0.22.2 Service API](https://github.com/kubernetes/api/blob/v0.22.2/core/v1/types.go)。无新实操或等级变化，时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.170。用户2026-12-21结束学习休息，S1–S6已完成、无遗留待答；S1／S4／S5／S6书面通过，S2／S3辅导后通过，原答与帮助程度保留，不重复已通过题或据此赋Service正式等级。观看登记仍P33，最新练习只对应P38外部流量策略的部分，不等于后续视频逐集完成。下次优先P36约24:15起internalTrafficPolicy，尚未布置／验证；核v1.22 beta前提，完整给题及模板、一次一道题。第五章书面9／9项4级及实操待补保持，无新实操，实际时长未知；本次按用户要求checkpoint交专用会话上传，远端成功以回执为准。
+先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.171。用户已看到P41，S7仍待首答。重贴两种策略、启用特性的版本前提、Service配置、客户端和后端分布及HTTP判据，附四栏空白模板。S1–S6和就绪探针的历史正确证据保留。第五章书面9／9项4级与实操待补保持。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
