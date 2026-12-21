@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22 补充命令行 `--dry-run` 问答，见4.172。课程位置沿用12月21日用户报告的P41《存储分类》，Service书面检验S7 `internalTrafficPolicy`待首答，见4.171。
+状态：2026-12-22，S7 `internalTrafficPolicy` 四项书面判断首答正确，S1–S7均已作答。课程观看位置P41《存储分类》，下次可接P39的Service与端点，见4.173。命令行 `--dry-run` 问答见4.172。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1836,9 +1836,15 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 已核对课程 v1.29 和集群记录 v1.22.2 均支持 `--dry-run=client`／`--dry-run=server`。参考 [v1.22.2 kubectl 参数源码](https://github.com/kubernetes/kubernetes/blob/v1.22.2/staging/src/k8s.io/kubectl/pkg/cmd/util/helpers.go#L425)、[v1.29.0 kubectl 参数源码](https://github.com/kubernetes/kubernetes/blob/v1.29.0/staging/src/k8s.io/kubectl/pkg/cmd/util/helpers.go)和 [Kubernetes API dry run](https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run)。
 - 状态为助手书面讲解，未连集群执行，用户理解未考核，实际学习时长未知。
 
+### 4.173 2026-12-22：S7内部流量策略首答通过
+
+- 用户在要求重贴S7完整背景后首次作答。`Cluster` 下两个集群内客户端都能收到HTTP 200和`v1`，由`web-p1`处理；`Local` 下只有node1的client-1能收到该结果，node2的client-2缺少可用的本地后端，`web-p2`未就绪。四项判断和关键理由均正确。
+- 反馈：`Cluster` 的候选是整个Service的就绪端点，题中唯一可用后端是`web-p1`，因此两节点都由它处理；不将client-1的本节点理由推成其主张Cluster优先本地。`Local`把范围限制到客户端所在节点；node2虽有匹配Pod，仍缺本地就绪端点，不能退回跨节点选择。沿用4.171的v1.22.2题设、已启用特性、未发布未就绪地址及稳定状态，仅判断新请求，未观察实际失败形式。
+- 记录为同一道S7场景的书面首答通过，重贴原题时未给判定提示。S1–S7均已作答，S2／S3辅导后通过的记录保留；Service整体等级与实操仍待核。观看位置仍P41，时长未知，无新增实操。下一步建议P39端点关联，对照Service总体端点与单节点可用后端；尚未布置新题。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.171。用户已看到P41，S7仍待首答。重贴两种策略、启用特性的版本前提、Service配置、客户端和后端分布及HTTP判据，附四栏空白模板。S1–S6和就绪探针的历史正确证据保留。第五章书面9／9项4级与实操待补保持。
+先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.173。用户已看到P41；S7书面通过，S1–S7均无待答。下一步可接P39的Service与Endpoints／EndpointSlice，了解选择器、后端地址清单和流量策略的关系。按用户选择一次一道题，附必要题设与空白模板。第五章书面9／9项4级与实操待补保持。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
