@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-21，用户报告视频已看到P41《存储分类》，继续Service书面检验。S7 `internalTrafficPolicy`待首答。已回查R2、Q1、S1a就绪探针和后端就绪的书面证据。Service正式等级、实操与实际学习时长未新增，见4.171。
+状态：2026-12-22 补充命令行 `--dry-run` 问答，见4.172。课程位置沿用12月21日用户报告的P41《存储分类》，Service书面检验S7 `internalTrafficPolicy`待首答，见4.171。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1828,6 +1828,13 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户问以前是否考过就绪探针。查得11月4日R2b／c辅导后书面通过：readiness失败达阈值不直接重启，停止接该Service的普通新流量，恢复Ready后可重新接流量；11月10日Q1a／b正确推演连续失败与成功阈值；12月21日S1a首答正确排除标签匹配但未就绪的后端。见4.30、4.38和4.155。历史正确证据保留，无本轮探针实验证据；如以后复习，可换新场景。
 - S7是P36约24:15起的内部流量策略书面题。Kubernetes v1.22.2，`internalTrafficPolicy`为beta，题设明确`ServiceInternalTrafficPolicy`已启用。`service-lab`中的ClusterIP Service `web-internal` 为 `10.96.160.20:8088`，目标端口8080，选择`app=web`，`publishNotReadyAddresses: false`。唯一两个匹配Pod为node1的Ready `web-p1`及node2的未就绪 `web-p2`，应用的正常`GET /version`为HTTP 200和v1。客户端`client-1`在node1，`client-2`在node2，均从集群内向 `http://10.96.160.20:8088/version`发起普通新请求。网络、组件、端口正常，Pod位置与状态不变，规则和端点已收敛，无其他后端或终止中的Pod。
 - 比较同一Service先后设置`internalTrafficPolicy: Cluster`和`Local`两种状态。针对每个客户端分别写能否收到HTTP 200及v1、成功时的处理Pod、以及理由，四栏空白模板。只给题设，首答待提交。v1.22 beta及策略规则沿用已核对的[v1.22 Service说明](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/service.md#internal-traffic-policy)与[v0.22.2 Service API](https://github.com/kubernetes/api/blob/v0.22.2/core/v1/types.go)。无新实操或等级变化，时长未知。
+
+### 4.172 2026-12-22 命令行 dry run
+
+- 用户问命令行里的 `--dry run` 是什么意思，有什么应用场景。常见拼写为 `--dry-run`，由具体工具定义，通常用于预演变更。例：`rsync -av --dry-run ./src/ ./backup/` 预览将同步的文件，目标内容保持原样。已查本机 `rsync` 手册。
+- `kubectl create deployment web --image=nginx:1.27 --dry-run=client -o yaml` 生成并打印 Deployment YAML。`kubectl apply -f deployment.yaml --dry-run=server` 把试运行请求交给 API Server，走权限、默认值填充、准入及校验，资源变更止于持久化之前。`client` 模式省略写请求，部分子命令仍可能读取集群；`server` 模式通过只能说明当时 API Server 接受该请求，镜像拉取、容器启动和探针需在实际发布后验证。12月13日回滚修复记录中已有发布前 `server` 试运行的例子，见4.78。
+- 已核对课程 v1.29 和集群记录 v1.22.2 均支持 `--dry-run=client`／`--dry-run=server`。参考 [v1.22.2 kubectl 参数源码](https://github.com/kubernetes/kubernetes/blob/v1.22.2/staging/src/k8s.io/kubectl/pkg/cmd/util/helpers.go#L425)、[v1.29.0 kubectl 参数源码](https://github.com/kubernetes/kubernetes/blob/v1.29.0/staging/src/k8s.io/kubectl/pkg/cmd/util/helpers.go)和 [Kubernetes API dry run](https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run)。
+- 状态为助手书面讲解，未连集群执行，用户理解未考核，实际学习时长未知。
 
 ## 5 下次续接
 
