@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，用户报告视频已看到P50《volume 2》。继续Service书面检验，S8手工端点关联待首答，详见4.174。S1–S7均已作答，S7首答通过，见4.173。
+状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过，A有一处读表用词已澄清，见4.175。S1–S8均已作答，下次可接P40未就绪端点发布。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1849,9 +1849,15 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 分两个独立场景。A只有`v1` Endpoints `default/legacy-web`，地址在`subsets.addresses`，端口名`http`。B只有`discovery.k8s.io/v1` EndpointSlice `service-lab/legacy-web-v4`，`addressType: IPv4`，标签`kubernetes.io/service-name: legacy-web`，端点`ready: true`，同一地址及端口名。分别判断能否得到HTTP 200／`legacy-v1`并解释关联条件；A若不能则写正确的Endpoints名称／命名空间。题末逐项附空白模板，不要求操作或实测结果。
 - 依据：[P39回查点](video-notes/P033-P040-Service-预习索引.md)及已核对的[v1.22 Service](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/service.md#services-without-selectors)和[v1.22 EndpointSlice](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#ownership)。S8待首答，Service整章等级、实操和实际时长尚无新增证据。
 
+### 4.175 2026-12-22：S8 手工端点关联书面通过
+
+- 用户首答A不通，原理由写“名称和命名空间都不一样”，修正表给出`metadata.name: legacy-web`、`metadata.namespace: service-lab`，并加了`kubernetes.io/service-name: legacy-web`。B判可通，正确指出`metadata.namespace`对应Service命名空间、`kubernetes.io/service-name`对应Service名称。
+- 依据4.174的v1.22.2题设核对：A的原名已经同为`legacy-web`，差异只在命名空间。正确修复为在`service-lab`创建同名Endpoints，关联不要求额外的`kubernetes.io/service-name`标签。B同命名空间且标签指向`legacy-web`，EndpointSlice对象名可以是`legacy-web-v4`，HTTP 200及`legacy-v1`是题设预期。
+- A结果、修正后的名称和命名空间，以及B的结果和关联字段均正确，A解释中的读表错误保留并澄清，S8记书面通过。未运行命令、连接集群或取得真实HTTP结果，不据此赋整个Service正式等级。视频仍P50，S1–S8无遗留待答；下次可接P40的`publishNotReadyAddresses`，未布置新题，实际学习时长未知。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.174。视频位置P50，Service S8待首答，按独立场景重贴无selector的Service、两种端点资源、关联字段及HTTP判据，附空白模板。第五章书面9／9项4级与实操待补保持。
+先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.175。视频位置P50，S1–S8已作答。Service书面检验可接P40，比较未就绪端点的发布、Pod就绪状态与应用响应，用户选择后一次一道题，附版本、完整题设和空白模板。第五章书面9／9项4级与实操待补保持。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
