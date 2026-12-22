@@ -144,3 +144,9 @@ flowchart TB
 ```
 
 `slice-a` 和 `slice-b` 均在 `service-lab`，并共享 `kubernetes.io/service-name: legacy-web`。本例相比传统 Endpoints，更新通过 Watch 传递的数据少了一份切片。实际 Pod 删除和补建的先后可能影响多个切片，需按对应对象的变化观察。依据 [v1.22 EndpointSlice 的就绪条件和切片分布](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#conditions)及 [v0.22.2 Endpoints 字段](https://github.com/kubernetes/api/blob/v0.22.2/core/v1/types.go)。本条为书面示意，无集群操作或新考核证据。
+
+### 5.4 复述确认：谁接收后端更新
+
+2026-12-22 用户复述：传统 Endpoints 可在一个同名同命名空间的对象中记录多个后端地址，EndpointSlice 按命名空间和 Service 名标签归组，每个 Service 可以关联多份切片。关联规则和增量范围的主线正确。
+
+精确表述：Pod 的变化影响端点信息时，端点控制器把受影响的 API 对象更新写入 API Server，kube-proxy 通过 Watch 接收并更新节点的转发规则。传统路径按一份 `Endpoints` 对象更新，切片路径按实际变化的 `EndpointSlice` 对象更新。图中 B 仅改变 Ready，只有一份切片受影响；删除、补建或切片重新分组可能涉及多份。这个过程中 Service 对象及其 ClusterIP 可保持原状。本条是答疑后的复述确认，无新独立考核或实操证据。

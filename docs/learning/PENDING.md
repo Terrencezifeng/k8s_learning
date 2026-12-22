@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；Endpoints与EndpointSlice的关联、设计理由和更新图见4.176–4.178。S1–S8均已作答，下次可接P40未就绪端点发布。
+状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；Endpoints与EndpointSlice的关联、更新图及复述确认见4.176–4.179。S1–S8均已作答，下次可接P40未就绪端点发布。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1869,6 +1869,11 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 
 - 用户希望用图理解两种端点 API 如何更新后端。沿用v1.22.2书面假设，以同一Service的四个匹配Pod为例，只有B从Ready变为NotReady，未开启发布未就绪地址。图示kubelet上报、两个端点控制器各自更新、kube-proxy通过Watch收到整份Endpoints或受影响的EndpointSlice，以及相同的最终可用后端和ClusterIP。
 - 图与适用前提见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.3节。本次为答疑，不改变S8、P50观看位置或实操证据。
+
+### 4.179 2026-12-22：复述确认端点更新的接收者
+
+- 用户复述传统Endpoints的同名同命名空间关联、一份对象内存多个地址及EndpointSlice的一对多和标签关联，主线正确。将“传给Service”规范为端点控制器更新API Server里的端点对象，kube-proxy经Watch接收后更新节点转发规则。Service对象本身及ClusterIP可保持原状。
+- 图中的单次就绪变化只影响一份切片；实际按发生改变的切片为单位更新，可能影响多份，并非任意Pod状态字段变化都会改端点。见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.4节。本次是讲解后的复述确认，不增加独立考核、实操或观看进度证据。
 
 ## 5 下次续接
 
