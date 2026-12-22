@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；EndpointSlice怎样定位Service的答疑见4.176。S1–S8均已作答，下次可接P40未就绪端点发布。
+状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；EndpointSlice的关联规则与设计理由见4.176–4.177。S1–S8均已作答，下次可接P40未就绪端点发布。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1859,6 +1859,11 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 
 - 用户追问EndpointSlice对象名可为`legacy-web-v4`时怎样找到Service。答复：用`metadata.namespace`和`metadata.labels["kubernetes.io/service-name"]`组成目标Service的标识；切片自身名称只标识该切片。所以`service-lab`里标签值为`legacy-web`的切片归到`service-lab/legacy-web`，同一Service的不同切片可以有不同的对象名。
 - 已核对[v1.22.2 kube-proxy源码](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/endpointslicecache.go#L374)，缓存的Service键确由切片命名空间和Service名称标签组成。与传统Endpoints的同名同命名空间关系分开记录，见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.1节。本次为答疑，未另行考核或操作集群，S8原结论及P50观看位置保持。
+
+### 4.177 2026-12-22：答疑为什么 EndpointSlice 用标签关联
+
+- 用户追问设计理由。传统Endpoints将Service后端集中在一个对象，局部变化也会更新大对象。拆成较小的EndpointSlice后，通常只更新受影响的切片，API Server订阅者少接收和处理无关端点数据。切片名给每份对象独立身份，同命名空间下共享Service名称标签使一份Service可以关联多份切片。
+- 已核对v1.22 EndpointSlice设计动机、分布和订阅更新说明，详见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.2节。无新考核、实操、观看进度或时长证据。
 
 ## 5 下次续接
 

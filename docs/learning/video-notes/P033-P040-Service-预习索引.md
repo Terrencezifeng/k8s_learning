@@ -109,3 +109,11 @@
 - 自动维护的 EndpointSlice 通常还有 `ownerReferences`，用来表达资源归属。v1.22.2 的 kube-proxy 按上述命名空间和标签识别目标 Service。
 
 已核对 [v1.22.2 kube-proxy 的 EndpointSlice 查找键](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/endpointslicecache.go#L374)及 [v1.22 EndpointSlice 文档的 Ownership 小节](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#ownership)。本条为答疑，无新考核结果或集群实操。
+
+### 5.2 为什么 EndpointSlice 用标签关联
+
+2026-12-22 用户追问这个设计的理由。传统 Endpoints 将一个 Service 的后端放在一个对象里。后端很多时，即使只有一个 Pod 地址或就绪状态改变，也要更新这一整个对象。API Server 的订阅者会收到更新后的对象，节点多时会放大网络流量和处理开销。
+
+EndpointSlice 把后端分到多个较小的对象。单个端点变化时，通常只更新受影响的切片。一个命名空间内每个 EndpointSlice 需要有自己的对象名；归属同一 Service 的各切片，共用 `kubernetes.io/service-name` 标签。kube-proxy 把同一命名空间里标签值相同的有效切片归到同一个 Service。
+
+依据 [v1.22 EndpointSlice 的设计动机与分布](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#motivation)。本条为答疑，无新考核或实操。
