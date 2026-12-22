@@ -98,4 +98,14 @@
 
 ## 5 学习中的问题与解答
 
-本轮用户提出先预习 Service 及随后分集，便于后续提问和讲解，随后完成 B 站登录。当前未收到 S1 首答或新的已看完分集报告。
+2026-12-19 用户提出先预习 Service 及随后分集，并完成 B 站登录。当时尚未提交 S1 首答。
+
+### 5.1 EndpointSlice 如何关联 Service
+
+2026-12-22 用户在 S8 后追问：EndpointSlice 的对象名可以是 `legacy-web-v4`，怎样找到 Service `legacy-web`？
+
+- 传统 Endpoints 用自己的 `metadata.namespace` 和 `metadata.name` 组成 Service 标识。
+- EndpointSlice 用自己的 `metadata.namespace` 和标签 `metadata.labels["kubernetes.io/service-name"]` 的值组成 Service 标识。`service-lab` 中标签值为 `legacy-web` 的切片会归到 `service-lab/legacy-web`。切片自己的 `metadata.name` 标识这份切片；同一 Service 的多份切片有不同的对象名，并共享同一关联标签。
+- 自动维护的 EndpointSlice 通常还有 `ownerReferences`，用来表达资源归属。v1.22.2 的 kube-proxy 按上述命名空间和标签识别目标 Service。
+
+已核对 [v1.22.2 kube-proxy 的 EndpointSlice 查找键](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/endpointslicecache.go#L374)及 [v1.22 EndpointSlice 文档的 Ownership 小节](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#ownership)。本条为答疑，无新考核结果或集群实操。

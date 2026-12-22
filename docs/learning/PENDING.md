@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过，A有一处读表用词已澄清，见4.175。S1–S8均已作答，下次可接P40未就绪端点发布。
+状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；EndpointSlice怎样定位Service的答疑见4.176。S1–S8均已作答，下次可接P40未就绪端点发布。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1854,6 +1854,11 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户首答A不通，原理由写“名称和命名空间都不一样”，修正表给出`metadata.name: legacy-web`、`metadata.namespace: service-lab`，并加了`kubernetes.io/service-name: legacy-web`。B判可通，正确指出`metadata.namespace`对应Service命名空间、`kubernetes.io/service-name`对应Service名称。
 - 依据4.174的v1.22.2题设核对：A的原名已经同为`legacy-web`，差异只在命名空间。正确修复为在`service-lab`创建同名Endpoints，关联不要求额外的`kubernetes.io/service-name`标签。B同命名空间且标签指向`legacy-web`，EndpointSlice对象名可以是`legacy-web-v4`，HTTP 200及`legacy-v1`是题设预期。
 - A结果、修正后的名称和命名空间，以及B的结果和关联字段均正确，A解释中的读表错误保留并澄清，S8记书面通过。未运行命令、连接集群或取得真实HTTP结果，不据此赋整个Service正式等级。视频仍P50，S1–S8无遗留待答；下次可接P40的`publishNotReadyAddresses`，未布置新题，实际学习时长未知。
+
+### 4.176 2026-12-22：答疑 EndpointSlice 如何关联 Service
+
+- 用户追问EndpointSlice对象名可为`legacy-web-v4`时怎样找到Service。答复：用`metadata.namespace`和`metadata.labels["kubernetes.io/service-name"]`组成目标Service的标识；切片自身名称只标识该切片。所以`service-lab`里标签值为`legacy-web`的切片归到`service-lab/legacy-web`，同一Service的不同切片可以有不同的对象名。
+- 已核对[v1.22.2 kube-proxy源码](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/endpointslicecache.go#L374)，缓存的Service键确由切片命名空间和Service名称标签组成。与传统Endpoints的同名同命名空间关系分开记录，见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.1节。本次为答疑，未另行考核或操作集群，S8原结论及P50观看位置保持。
 
 ## 5 下次续接
 
