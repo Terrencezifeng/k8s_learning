@@ -117,3 +117,30 @@
 EndpointSlice 把后端分到多个较小的对象。单个端点变化时，通常只更新受影响的切片。一个命名空间内每个 EndpointSlice 需要有自己的对象名；归属同一 Service 的各切片，共用 `kubernetes.io/service-name` 标签。kube-proxy 把同一命名空间里标签值相同的有效切片归到同一个 Service。
 
 依据 [v1.22 EndpointSlice 的设计动机与分布](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#motivation)。本条为答疑，无新考核或实操。
+
+### 5.3 同一次 Pod 变化在两种端点 API 中如何更新
+
+2026-12-22 用户要求图示传统 Endpoints 与 EndpointSlice 的更新过程。书面示例：在 v1.22.2 中，ClusterIP Service `service-lab/legacy-web` 的 `selector: {app: web}` 匹配 A、B、C、D 四个 Pod，`publishNotReadyAddresses: false`。起初四个 Pod 就绪；后来只有 B 变为未就绪。图中比较两种端点数据路径，并假设这次不重新分配切片。
+
+```mermaid
+flowchart TB
+    P["Pod B 从 Ready 变为 NotReady<br/>kubelet 向 API Server 上报 Pod 状态"]
+    subgraph LEG["传统 Endpoints 路径"]
+        direction TB
+        E["Endpoints 控制器更新 legacy-web<br/>原来：A、B、C、D 都在 addresses<br/>现在：addresses 是 A、C、D<br/>notReadyAddresses 是 B"]
+        EW["kube-proxy 的 Watch 收到<br/>更新后的整份 Endpoints 对象"]
+        E --> EW
+    end
+    subgraph SLI["EndpointSlice 路径"]
+        direction TB
+        S["EndpointSlice 控制器更新 slice-a<br/>slice-a 包含 A、B，其中 B 变为 ready=false<br/>包含 C、D 的 slice-b 保持原样"]
+        SW["kube-proxy 的 Watch 收到<br/>更新后的 slice-a 对象"]
+        S --> SW
+    end
+    P --> E
+    P --> S
+    EW --> R["规则更新后，新请求可用后端都是 A、C、D<br/>Service 的 ClusterIP 保持原样"]
+    SW --> R
+```
+
+`slice-a` 和 `slice-b` 均在 `service-lab`，并共享 `kubernetes.io/service-name: legacy-web`。本例相比传统 Endpoints，更新通过 Watch 传递的数据少了一份切片。实际 Pod 删除和补建的先后可能影响多个切片，需按对应对象的变化观察。依据 [v1.22 EndpointSlice 的就绪条件和切片分布](https://github.com/kubernetes/website/blob/release-1.22/content/en/docs/concepts/services-networking/endpoint-slices.md#conditions)及 [v0.22.2 Endpoints 字段](https://github.com/kubernetes/api/blob/v0.22.2/core/v1/types.go)。本条为书面示意，无集群操作或新考核证据。
