@@ -1904,6 +1904,11 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - Pod 后端是实际处理请求的 Pod，其访问目标为 Pod IP 和后端端口。`publishNotReadyAddresses` 是 Service 的配置，控制器据此写入每个端点的 `conditions.ready`。本例中即使设置为 `false`，Pod IP 也可记录在 EndpointSlice，端点标为 `ready=false`；设置为 `true` 时，端点标为 `ready=true`，这就是本例中按就绪发布的含义。
 - 接收 Service 新流量指 kube-proxy 根据端点信息配置节点的转发规则后，客户端通过 Service 发起的新连接能被转发至该 Pod。本次仅作概念讲解，示例地址和结果不作为实操或新增考核证据。
 
+### 4.185 2026-12-26 答疑 Kubernetes 配置怎样落实为行为
+
+- 用户问，其他 Service 或组件配置是否也像 S9 一样，落实成类似 EndpointSlice 的标记。讲解时按字段的读取者和执行动作追踪。S9 中 EndpointSlice 控制器将后端就绪条件写入 API 对象，kube-proxy 读取后更新转发。PC-C4 扩容中 Deployment 控制器修改唯一活跃 ReplicaSet 的 `spec.replicas`，ReplicaSet 控制器据此创建 Pod。
+- S7 的 `internalTrafficPolicy: Local` 由 kube-proxy 读取 Service 并结合已有端点信息，选择本节点上的后端，效果落实为节点的转发配置。v1.22.2 题设原先明确特性启用，本次补充 IPVS 模式前提。已核对 [IPVS ClusterIP 路径](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/ipvs/proxier.go#L1224)、[iptables ClusterIP 路径](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/proxy/iptables/proxier.go#L1049) 和 [Deployment 更新 ReplicaSet](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/controller/deployment/sync.go#L411)。实际集群的 kube-proxy 模式本次未检查，无新增考核或实操证据。
+
 ## 5 下次续接
 
 视频位置为 P50，本轮 Service 的 S1–S9 书面练习已收尾，S9-R1 复盘结果见 4.182。存储章节的书面检验与实操尚未开展。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
