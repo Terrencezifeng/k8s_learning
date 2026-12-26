@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-26，视频已看到 P50《volume 2》。S1–S8 均已作答，S8 手工端点关联书面通过。端点关联、更新图和复述见 4.176–4.179。S9 首答正确判断 Pod 未就绪，但弄反了两种设置下的端点就绪与 HTTP 结果，S9-R1 待答，见 4.181。
+状态：2026-12-26，视频已看到 P50《volume 2》。本轮 Service 的 S1–S9 书面练习已收尾。S9-R1 在讲解后通过，字段开关的首答误解与纠正记录见 4.181–4.182。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1888,9 +1888,14 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 核对结果：两组 Pod `Ready=False` 均正确。A 端点 `ready=false`，没有其他可用后端，客户端收不到题设的 HTTP 200 和 `v1`。B 端点 `ready=true`，可接收 Service 流量，按题设返回 HTTP 200 和 `v1`。`spec.publishNotReadyAddresses: true` 让自动生成的端点按就绪处理，Pod 的 Ready 仍由探针结果决定。依据 [v1.22.2 EndpointSlice 控制器](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/controller/endpointslice/utils.go)。
 - S9-R1 为讲解后短复盘。沿用 4.180 的 v1.22.2 单 Pod 场景及场景 B 的 `true`，只把业务 `/version` 的预设响应改为 HTTP 503、响应体 `warming up`。给定 Pod `Ready=False`、网络正常、端点与转发更新已完成，要求判断 EndpointSlice 的 `conditions.ready`、新请求能否到达 `web-p1`，以及 HTTP 状态码与响应体。S9-R1 待答，无新增实操、独立复测、章末等级或学习时长证据。
 
+### 4.182 2026-12-26 S9-R1 讲解后复盘通过
+
+- 用户指出 S9 首答的原因是误解了 `publishNotReadyAddresses` 的开启和关闭含义。S9-R1 作答为端点 `conditions.ready=true`，因为 `publishNotReadyAddresses: true`，未就绪的 `web-p1` 可以接收 Service 请求。客户端收到 HTTP 503，响应体为 `warming up`。
+- 三项均符合 4.181 的 v1.22.2 题设。Pod 保持 `Ready=False`，自动生成的 EndpointSlice 将该端点标为就绪，`/version` 的 HTTP 503 来自应用。S9-R1 记为讲解后书面复盘通过，首答保留在 4.181。本轮 S1–S9 书面练习收尾。Service 整章等级、独立复测和实操证据待补，实际学习时长未知。
+
 ## 5 下次续接
 
-视频位置为 P50，S1–S8 已作答。接续 4.181 的 S9-R1，复核 Service 发布未就绪端点时的端点条件、转发和应用响应。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
+视频位置为 P50，本轮 Service 的 S1–S9 书面练习已收尾，S9-R1 复盘结果见 4.182。存储章节的书面检验与实操尚未开展。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
