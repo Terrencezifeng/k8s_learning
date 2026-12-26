@@ -1893,6 +1893,11 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户指出 S9 首答的原因是误解了 `publishNotReadyAddresses` 的开启和关闭含义。S9-R1 作答为端点 `conditions.ready=true`，因为 `publishNotReadyAddresses: true`，未就绪的 `web-p1` 可以接收 Service 请求。客户端收到 HTTP 503，响应体为 `warming up`。
 - 三项均符合 4.181 的 v1.22.2 题设。Pod 保持 `Ready=False`，自动生成的 EndpointSlice 将该端点标为就绪，`/version` 的 HTTP 503 来自应用。S9-R1 记为讲解后书面复盘通过，首答保留在 4.181。本轮 S1–S9 书面练习收尾。Service 整章等级、独立复测和实操证据待补，实际学习时长未知。
 
+### 4.183 2026-12-26 复习 Service 发布开关与两种就绪状态
+
+- 用户要求再讲一遍 `publishNotReadyAddresses`、Pod `Ready` 和 EndpointSlice `conditions.ready` 的含义与关联。沿用 S9 的 v1.22.2 场景，Service 带选择器，EndpointSlice 自动生成，Pod 匹配且未终止。
+- Pod 的 `Ready` 描述自身就绪状态；Service 的 `spec.publishNotReadyAddresses` 决定端点控制器如何处理未就绪的匹配 Pod。默认 `false` 时，端点 `conditions.ready` 跟随 Pod 就绪状态；设置 `true` 时，即使 Pod `Ready=False`，对应端点也会标为 `ready=true`。kube-proxy 根据端点条件决定端点能否接收普通 Service 新流量。S9-R1 中 `web-p1` 可接到请求，HTTP 503 和 `warming up` 来自应用。这次为复习，无新增作答或实操证据。
+
 ## 5 下次续接
 
 视频位置为 P50，本轮 Service 的 S1–S9 书面练习已收尾，S9-R1 复盘结果见 4.182。存储章节的书面检验与实操尚未开展。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
