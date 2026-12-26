@@ -1,6 +1,6 @@
 # 学习暂存
 
-状态：2026-12-22，视频已看到P50《volume 2》。S8手工端点关联书面通过；Endpoints与EndpointSlice的关联、更新图及复述确认见4.176–4.179。S1–S8均已作答，下次可接P40未就绪端点发布。
+状态：2026-12-26，视频已看到 P50《volume 2》。S1–S8 均已作答，S8 手工端点关联书面通过。端点关联、更新图和复述见 4.176–4.179。P40 的 S9 未就绪端点发布书面题待首答，见 4.180。
 
 2026-10-28 进行了学习方式和笔记机制配置，未将其计作课程学习；学习时长未知。
 
@@ -1875,9 +1875,16 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户复述传统Endpoints的同名同命名空间关联、一份对象内存多个地址及EndpointSlice的一对多和标签关联，主线正确。将“传给Service”规范为端点控制器更新API Server里的端点对象，kube-proxy经Watch接收后更新节点转发规则。Service对象本身及ClusterIP可保持原状。
 - 图中的单次就绪变化只影响一份切片；实际按发生改变的切片为单位更新，可能影响多份，并非任意Pod状态字段变化都会改端点。见[Service预习索引](video-notes/P033-P040-Service-预习索引.md)5.4节。本次是讲解后的复述确认，不增加独立考核、实操或观看进度证据。
 
+### 4.180 2026-12-26 S9 未就绪端点发布待首答
+
+- 用户确认继续 Service 书面检验。基于 P40 的 `publishNotReadyAddresses` 布置 S9。观看位置仍为用户此前报告的 P50，S1–S8 的结果沿用已有记录。
+- 题设为 Kubernetes v1.22.2。`service-lab` 中的 ClusterIP Service `web` 为 `10.96.180.20:8088`，TCP `targetPort: 8080`，选择 `app: web`。唯一匹配的 Pod `web-p1` 同命名空间，已有 IP，未处于终止中。其唯一容器就绪探针请求 `8080/readyz`，持续收到 HTTP 503 并已达到失败阈值。应用仍在 `0.0.0.0:8080` 监听，`/version` 若收到请求则返回 HTTP 200，响应体为 `v1`。网络正常，kube-proxy 使用自动生成的 EndpointSlice。
+- 场景 A 设置 `spec.publishNotReadyAddresses: false`，场景 B 只把此字段改为 `true`。每个场景都在端点和转发规则更新后，从集群内发起一次新的 `GET http://10.96.180.20:8088/version`。分别判断 Pod 的 `Ready`、EndpointSlice 中该端点的 `conditions.ready`、能否收到 HTTP 200 和 `v1`，并说明访问结果的依据。题末提供逐项对应的空白模板。
+- 已核对 [v0.22.2 ServiceSpec](https://github.com/kubernetes/api/blob/v0.22.2/core/v1/types.go) 和 [v1.22.2 EndpointSlice 控制器](https://github.com/kubernetes/kubernetes/blob/v1.22.2/pkg/controller/endpointslice/utils.go)。当前待首答，Service 整章等级、实操和实际学习时长暂无新增证据。
+
 ## 5 下次续接
 
-先读[PROGRESS.md](PROGRESS.md)、[Service预习索引](video-notes/P033-P040-Service-预习索引.md)及4.175。视频位置P50，S1–S8已作答。Service书面检验可接P40，比较未就绪端点的发布、Pod就绪状态与应用响应，用户选择后一次一道题，附版本、完整题设和空白模板。第五章书面9／9项4级与实操待补保持。
+视频位置为 P50，S1–S8 已作答。接续 4.180 的 S9 首答，分别判断 Pod 就绪、端点就绪和应用响应。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
 
 对应 P14–P25 的问题可直接查阅 [预习索引](video-notes/P014-P025-预习索引.md)；助手预习完成不覆盖上述未验证概念和历史实验状态。
 
