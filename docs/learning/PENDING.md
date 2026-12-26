@@ -1898,6 +1898,12 @@ script -q -f -a /root/k8s-labs/rollback-20261213/terminal.log
 - 用户要求再讲一遍 `publishNotReadyAddresses`、Pod `Ready` 和 EndpointSlice `conditions.ready` 的含义与关联。沿用 S9 的 v1.22.2 场景，Service 带选择器，EndpointSlice 自动生成，Pod 匹配且未终止。
 - Pod 的 `Ready` 描述自身就绪状态；Service 的 `spec.publishNotReadyAddresses` 决定端点控制器如何处理未就绪的匹配 Pod。默认 `false` 时，端点 `conditions.ready` 跟随 Pod 就绪状态；设置 `true` 时，即使 Pod `Ready=False`，对应端点也会标为 `ready=true`。kube-proxy 根据端点条件决定端点能否接收普通 Service 新流量。S9-R1 中 `web-p1` 可接到请求，HTTP 503 和 `warming up` 来自应用。这次为复习，无新增作答或实操证据。
 
+### 4.184 2026-12-26 答疑 发布地址与接收流量的区别
+
+- 用户追问 `publishNotReadyAddresses` 和 `conditions.ready` 的区别，以及 Pod 后端、发布未就绪地址和接收 Service 新流量分别指什么。沿用 S9 的 v1.22.2 假设，示例中客户端访问 Service `10.96.180.20:8088`，唯一匹配的 Pod `web-p1` 假设使用 `10.244.1.23:8080`，并且 `Ready=False`、未处于终止中。
+- Pod 后端是实际处理请求的 Pod，其访问目标为 Pod IP 和后端端口。`publishNotReadyAddresses` 是 Service 的配置，控制器据此写入每个端点的 `conditions.ready`。本例中即使设置为 `false`，Pod IP 也可记录在 EndpointSlice，端点标为 `ready=false`；设置为 `true` 时，端点标为 `ready=true`，这就是本例中按就绪发布的含义。
+- 接收 Service 新流量指 kube-proxy 根据端点信息配置节点的转发规则后，客户端通过 Service 发起的新连接能被转发至该 Pod。本次仅作概念讲解，示例地址和结果不作为实操或新增考核证据。
+
 ## 5 下次续接
 
 视频位置为 P50，本轮 Service 的 S1–S9 书面练习已收尾，S9-R1 复盘结果见 4.182。存储章节的书面检验与实操尚未开展。相关材料见 [PROGRESS.md](PROGRESS.md) 和 [Service 预习索引](video-notes/P033-P040-Service-预习索引.md)。第五章书面 9／9 项 4 级，实操待补。
